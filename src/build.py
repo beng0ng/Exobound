@@ -140,8 +140,8 @@ HEADER = '''
 bento_art = {
  'autonomy-map': '''<div class="bars" role="img" aria-label="Sample figures: current agent 61 percent correct autonomous completion, tested candidate 72 percent">
             <div class="bar-row"><span>Current agent</span><div class="bar"><span style="width: 61%"></span></div><span class="mono">61% correct</span></div>
-            <div class="bar-row"><span>Tested candidate</span><div class="bar"><span style="width: 72%"></span></div><span class="mono">72% correct</span></div>
-          </div><p class="caption" style="margin-top: 10px;">Sample walkthrough figures.</p>''',
+            <div class="bar-row"><span>Tested candidate</span><div class="bar"><span style="width: 61%"></span><span class="gain" style="width: 11%"></span></div><span class="mono">72% correct</span></div>
+          </div><p class="caption bar-foot"><span class="delta-chip">+11 points</span> Sample walkthrough figures.</p>''',
  'diagnosis': '<div class="reasons"><span class="reason is-proceed">%s Missing evidence</span><span class="reason is-ask">%s Policy restriction</span><span class="reason is-ask">%s Tool limitation</span><span class="reason is-ask">%s Required review</span></div>' % (ico('search'), ico('scale'), ico('plug'), ico('user')),
  'fix-and-pr': '<div class="diff" aria-hidden="true"><span class="del">- return escalate(reason)</span><span class="add">+ skills = get_technician_skills(tech_id)</span><span class="add">+ return book_if_checks_pass(job, skills)</span></div>',
  'frontier': '''<svg class="mini-plot" viewBox="0 0 320 96" aria-hidden="true"><line x1="8" y1="88" x2="312" y2="88" stroke="#DCDFDA"/><line x1="8" y1="8" x2="8" y2="88" stroke="#DCDFDA"/><line x1="236" y1="8" x2="236" y2="88" stroke="#9A4F06" stroke-dasharray="4 4"/><path class="mp-draw" d="M70 62 L168 26" fill="none" stroke="#0A7458" stroke-dasharray="2 4"/><circle class="mp-pt" cx="70" cy="62" r="6" fill="#0E0F11"/><circle class="mp-pt" cx="90" cy="64" r="6" fill="#fff" stroke="#0E0F11" stroke-width="1.5"/><circle class="mp-halo" cx="168" cy="26" r="11" fill="#DCF0E8"/><circle class="mp-pt" cx="168" cy="26" r="7" fill="#0A7458"/><circle class="mp-pt" cx="276" cy="18" r="6" fill="#fff" stroke="#9A4F06" stroke-width="1.5"/></svg>''',
@@ -275,7 +275,11 @@ MAP = '''
           </svg>
         </div>
         <div class="graph-foot">
-          <div class="readout"><span class="readout-num" id="g-readout">61%%</span><span class="readout-label">correct autonomous completion</span></div>
+          <div class="g-compare" aria-label="Correct autonomous completion">
+            <div class="gc" data-col="current"><small>Current agent</small><b>61%%</b></div>
+            <div class="gc-delta"><span>+11 pts</span><svg viewBox="0 0 40 16" aria-hidden="true"><path d="M2 8 H34 M28 2 L36 8 L28 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+            <div class="gc" data-col="candidate"><small>Tested candidate</small><b>72%%</b></div>
+          </div>
           <p class="graph-detail" id="g-detail" aria-live="polite"></p>
         </div>
       </div>
@@ -427,6 +431,7 @@ FRONTIER = '''
             <line id="fr-line" x1="540" y1="24" x2="540" y2="320" stroke="#9A4F06" stroke-width="1.5" stroke-dasharray="6 5"/>
             <text id="fr-limit" x="548" y="44" style="fill: #9A4F06;">Your limit</text>
             <path class="fr-step" d="M210 236 L400 126" opacity="0.7"/>
+            <g class="fr-gain" id="fr-gain"><line x1="436" y1="236" x2="436" y2="126"/><line x1="429" y1="236" x2="443" y2="236"/><line x1="429" y1="126" x2="443" y2="126"/><text x="450" y="186">+11 pts</text></g>
             <text x="62" y="240" text-anchor="end">61%%</text><text x="62" y="130" text-anchor="end">72%%</text>
             <text x="72" y="346">Lower cost and latency per task</text><text x="696" y="346" text-anchor="end">Higher</text>
             <text transform="translate(22 320) rotate(-90)">Correct autonomous completion</text>
@@ -437,7 +442,7 @@ FRONTIER = '''
           </svg></div>
         </div>
         <div class="limit-row"><label for="fr-range">Your cost and latency limit</label><input type="range" id="fr-range" min="150" max="690" value="540" step="2"></div>
-        <div class="frontier-out" aria-live="polite"><span class="pill is-proceed" id="fr-pill">Best supported choice</span><b id="fr-name">Tested candidate, 72%%</b><span class="muted" id="fr-why">Highest tested completion inside your limit.</span></div>
+        <div class="frontier-out" aria-live="polite"><span class="pill is-proceed" id="fr-pill">Best supported choice</span><b id="fr-name">Tested candidate, 72%%</b><span class="muted" id="fr-why">Highest tested completion inside your limit.</span><span class="delta-chip" id="fr-delta">+11 pts over the current agent</span></div>
       </div>
       <p class="caption" style="margin-top: 10px;">61%% and 72%% are sample walkthrough figures. Other positions are placed for explanation only.</p>
       <div class="tiles">%s%s%s%s</div>

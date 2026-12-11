@@ -62,60 +62,37 @@
         </div>
       </div>
       <div class="hero-demo">
-        <div class="panel" id="map-demo" data-mode="current">
+        <div class="panel" id="map-demo" data-mode="candidate">
         <div class="panel-bar">
           <span class="panel-title">Autonomy Map</span>
           <span class="tag">routine booking</span>
           <span class="tag">sample data</span>
-          <div class="seg" role="group" aria-label="Agent version">
-            <button type="button" id="mode-current" aria-pressed="true">Current agent</button>
-            <button type="button" id="mode-candidate" aria-pressed="false">Tested candidate</button>
+          <button type="button" class="replay-btn" id="cmp-replay"><svg class="ico ico-sm" aria-hidden="true"><use href="#i-refresh"/></svg><span>Replay</span></button>
+        </div>
+        <p class="cmp-intro">The same 100 routine booking cases, run twice. One change: read certification first.</p>
+        <div class="compare" id="compare">
+          <div class="cmp-col" data-col="current">
+            <div class="cmp-head"><span class="cmp-label">Current agent</span><span class="cmp-num" id="readout-cur">61%</span></div>
+            <svg class="field" id="field-cur" viewBox="0 0 200 200" role="img" aria-label="Current agent: 61 of 100 cases completed correctly without a handoff. 11 more stop at the certification handoff."></svg>
+            <p class="cmp-path is-ask"><b>Certification unknown</b> <span>Hands off to a dispatcher</span></p>
+          </div>
+          <div class="cmp-delta" aria-live="polite">
+            <span class="delta-num" id="delta-num">+11</span>
+            <span class="delta-unit">points</span>
+            <svg class="delta-arrow" viewBox="0 0 40 16" aria-hidden="true"><path d="M2 8 H34 M28 2 L36 8 L28 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span class="delta-rel" id="delta-rel">18% more cases done right</span>
+          </div>
+          <div class="cmp-col" data-col="candidate">
+            <div class="cmp-head"><span class="cmp-label">Tested candidate</span><span class="cmp-num is-proceed" id="readout-num">72%</span></div>
+            <svg class="field" id="field" viewBox="0 0 200 200" role="img" aria-label="Tested candidate: 72 of 100 cases completed correctly without a handoff, 11 of them gained by reading certification first."></svg>
+            <p class="cmp-path is-proceed"><b>Certification read first</b> <span>Books the job</span></p>
           </div>
         </div>
-        <div class="map-body">
-          <div class="map-path">
-            <h3>Where the work stops</h3>
-            <ol class="path">
-              <li>
-                <div class="step-name">Routine repair requested</div>
-                <div class="step-detail">A customer asks for a standard job.</div>
-              </li>
-              <li>
-                <div class="step-name">Job and technician found</div>
-                <div class="step-detail">The agent sees the job and an open slot.</div>
-              </li>
-              <li class="is-ask only-current">
-                <div class="step-name">Certification evidence missing</div>
-                <div class="step-detail">The agent cannot tell a current certificate from an expired one.</div>
-              </li>
-              <li class="is-ask only-current">
-                <div class="step-name">Hands off to a dispatcher</div>
-                <div class="step-detail">A person finishes a routine booking.</div>
-              </li>
-              <li class="is-proceed only-candidate">
-                <div class="step-name">Certification read first</div>
-                <div class="step-detail">The patch calls <code>get_technician_skills()</code> before the decision.</div>
-              </li>
-              <li class="is-proceed only-candidate">
-                <div class="step-name">Books the job</div>
-                <div class="step-detail">Only when every boundary check passes. Emergencies still go to a person.</div>
-              </li>
-            </ol>
-          </div>
-          <div class="map-field">
-            <div class="readout" aria-live="polite">
-              <span class="readout-num" id="readout-num">61%</span>
-              <span class="readout-label">correct autonomous completion</span>
-            </div>
-            <svg class="field" id="field" viewBox="0 0 300 172" role="img" aria-labelledby="field-title">
-              <title id="field-title">One hundred dots, one per percent of in-scope cases. Filled dots are cases completed correctly without a handoff.</title>
-            </svg>
-            <div class="legend">
-              <span><i class="k-done"></i>Completed correctly, no handoff</span>
-              <span class="only-candidate"><i class="k-new"></i>Gained with the candidate</span>
-              <span><i></i>Handed off or not completed</span>
-            </div>
-          </div>
+        <div class="legend">
+          <span><i class="k-done"></i>Completed correctly, no handoff</span>
+          <span><i class="k-lost"></i>Handoff the change removes</span>
+          <span><i class="k-new"></i>Gained with the candidate</span>
+          <span><i></i>Still a person's call</span>
         </div>
         <div class="map-foot">
           <span><b>147</b> handoffs mapped</span>
@@ -154,8 +131,8 @@
           <p>See where work completes and where it stops.</p>
           <div class="art"><div class="bars" role="img" aria-label="Sample figures: current agent 61 percent correct autonomous completion, tested candidate 72 percent">
             <div class="bar-row"><span>Current agent</span><div class="bar"><span style="width: 61%"></span></div><span class="mono">61% correct</span></div>
-            <div class="bar-row"><span>Tested candidate</span><div class="bar"><span style="width: 72%"></span></div><span class="mono">72% correct</span></div>
-          </div><p class="caption" style="margin-top: 10px;">Sample walkthrough figures.</p></div>
+            <div class="bar-row"><span>Tested candidate</span><div class="bar"><span style="width: 61%"></span><span class="gain" style="width: 11%"></span></div><span class="mono">72% correct</span></div>
+          </div><p class="caption bar-foot"><span class="delta-chip">+11 points</span> Sample walkthrough figures.</p></div>
         </a>
         <a class="card span-5" href="./diagnosis/" data-route="diagnosis">
           <div class="card-top"><span class="ico-box is-ink"><svg class="ico" aria-hidden="true"><use href="#i-diagnose"/></svg></span><h3>Handoff diagnosis</h3><svg class="ico go" aria-hidden="true"><use href="#i-arrow"/></svg></div>

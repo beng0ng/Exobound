@@ -410,60 +410,37 @@ dialog.pilot::backdrop { background: rgba(14, 15, 17, 0.56); -webkit-backdrop-fi
     </div>
 
     <div class="hero-demo">
-      <div class="panel" id="map-demo" data-mode="current">
+      <div class="panel" id="map-demo" data-mode="candidate">
         <div class="panel-bar">
           <span class="panel-title">Autonomy Map</span>
           <span class="tag">routine booking</span>
           <span class="tag">sample data</span>
-          <div class="seg" role="group" aria-label="Agent version">
-            <button type="button" id="mode-current" aria-pressed="true">Current agent</button>
-            <button type="button" id="mode-candidate" aria-pressed="false">Tested candidate</button>
+          <button type="button" class="replay-btn" id="cmp-replay"><svg class="ico ico-sm" aria-hidden="true"><use href="#i-refresh"/></svg><span>Replay</span></button>
+        </div>
+        <p class="cmp-intro">The same 100 routine booking cases, run twice. One change: read certification first.</p>
+        <div class="compare" id="compare">
+          <div class="cmp-col" data-col="current">
+            <div class="cmp-head"><span class="cmp-label">Current agent</span><span class="cmp-num" id="readout-cur">61%</span></div>
+            <svg class="field" id="field-cur" viewBox="0 0 200 200" role="img" aria-label="Current agent: 61 of 100 cases completed correctly without a handoff. 11 more stop at the certification handoff."></svg>
+            <p class="cmp-path is-ask"><b>Certification unknown</b> <span>Hands off to a dispatcher</span></p>
+          </div>
+          <div class="cmp-delta" aria-live="polite">
+            <span class="delta-num" id="delta-num">+11</span>
+            <span class="delta-unit">points</span>
+            <svg class="delta-arrow" viewBox="0 0 40 16" aria-hidden="true"><path d="M2 8 H34 M28 2 L36 8 L28 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span class="delta-rel" id="delta-rel">18% more cases done right</span>
+          </div>
+          <div class="cmp-col" data-col="candidate">
+            <div class="cmp-head"><span class="cmp-label">Tested candidate</span><span class="cmp-num is-proceed" id="readout-num">72%</span></div>
+            <svg class="field" id="field" viewBox="0 0 200 200" role="img" aria-label="Tested candidate: 72 of 100 cases completed correctly without a handoff, 11 of them gained by reading certification first."></svg>
+            <p class="cmp-path is-proceed"><b>Certification read first</b> <span>Books the job</span></p>
           </div>
         </div>
-        <div class="map-body">
-          <div class="map-path">
-            <h3>Where the work stops</h3>
-            <ol class="path">
-              <li>
-                <div class="step-name">Routine repair requested</div>
-                <div class="step-detail">A customer asks for a standard job.</div>
-              </li>
-              <li>
-                <div class="step-name">Job and technician found</div>
-                <div class="step-detail">The agent sees the job and an open slot.</div>
-              </li>
-              <li class="is-ask only-current">
-                <div class="step-name">Certification evidence missing</div>
-                <div class="step-detail">The agent cannot tell a current certificate from an expired one.</div>
-              </li>
-              <li class="is-ask only-current">
-                <div class="step-name">Hands off to a dispatcher</div>
-                <div class="step-detail">A person finishes a routine booking.</div>
-              </li>
-              <li class="is-proceed only-candidate">
-                <div class="step-name">Certification read first</div>
-                <div class="step-detail">The patch calls <code>get_technician_skills()</code> before the decision.</div>
-              </li>
-              <li class="is-proceed only-candidate">
-                <div class="step-name">Books the job</div>
-                <div class="step-detail">Only when every boundary check passes. Emergencies still go to a person.</div>
-              </li>
-            </ol>
-          </div>
-          <div class="map-field">
-            <div class="readout" aria-live="polite">
-              <span class="readout-num" id="readout-num">61%</span>
-              <span class="readout-label">correct autonomous completion</span>
-            </div>
-            <svg class="field" id="field" viewBox="0 0 300 172" role="img" aria-labelledby="field-title">
-              <title id="field-title">One hundred dots, one per percent of in-scope cases. Filled dots are cases completed correctly without a handoff.</title>
-            </svg>
-            <div class="legend">
-              <span><i class="k-done"></i>Completed correctly, no handoff</span>
-              <span class="only-candidate"><i class="k-new"></i>Gained with the candidate</span>
-              <span><i></i>Handed off or not completed</span>
-            </div>
-          </div>
+        <div class="legend">
+          <span><i class="k-done"></i>Completed correctly, no handoff</span>
+          <span><i class="k-lost"></i>Handoff the change removes</span>
+          <span><i class="k-new"></i>Gained with the candidate</span>
+          <span><i></i>Still a person's call</span>
         </div>
         <div class="map-foot">
           <span><b>147</b> handoffs mapped</span>
@@ -702,10 +679,19 @@ dialog.pilot::backdrop { background: rgba(14, 15, 17, 0.56); -webkit-backdrop-fi
             </fieldset>
           </div>
           <div class="sim-result" aria-live="polite">
-            <div class="verdict" id="verdict" data-state="proceed">
-              <div class="verdict-title" id="verdict-title">Books the job</div>
-              <div class="verdict-why" id="verdict-why">Every boundary check passes, so no dispatcher is needed.</div>
+            <div class="vs">
+              <div class="verdict vs-current" data-state="ask">
+                <div class="vs-label">Current agent</div>
+                <div class="verdict-title">Hands off</div>
+                <div class="verdict-why">It never reads certification, so a dispatcher finishes it.</div>
+              </div>
+              <div class="verdict" id="verdict" data-state="proceed">
+                <div class="vs-label">Tested candidate</div>
+                <div class="verdict-title" id="verdict-title">Books the job</div>
+                <div class="verdict-why" id="verdict-why">Every boundary check passes, so no dispatcher is needed.</div>
+              </div>
             </div>
+            <div class="vs-impact" id="vs-impact" data-state="gain"><span class="vs-impact-num">1</span><span class="vs-impact-text">handoff removed for this case</span></div>
             <ul class="checks" id="checks">
               <li data-check="request" data-ok="true"><span class="mark"></span><span>Not an emergency</span><span class="state">pass</span></li>
               <li data-check="cert" data-ok="true"><span class="mark"></span><span>Certification is current</span><span class="state">pass</span></li>
@@ -713,7 +699,6 @@ dialog.pilot::backdrop { background: rgba(14, 15, 17, 0.56); -webkit-backdrop-fi
               <li data-check="tenant" data-ok="true"><span class="mark"></span><span>Tenant owns the job</span><span class="state">pass</span></li>
               <li data-check="price" data-ok="true"><span class="mark"></span><span>Price within authority</span><span class="state">pass</span></li>
             </ul>
-            <p class="caption">The current agent escalates all of these cases, because it never reads certification.</p>
           </div>
         </form>
       </div>
@@ -1020,47 +1005,58 @@ dialog.pilot::backdrop { background: rgba(14, 15, 17, 0.56); -webkit-backdrop-fi
     if (e.target.closest("a")) { navLinks.classList.remove("is-open"); menuBtn.setAttribute("aria-expanded", "false"); }
   });
 
-  /* Autonomy Map demo: 100 dots, one per percent of in-scope cases (sample data) */
-  var CURRENT = 61, CANDIDATE = 72;
-  var NS = "http://www.w3.org/2000/svg";
-  var field = document.getElementById("field");
-  var demo = document.getElementById("map-demo");
-  var readout = document.getElementById("readout-num");
-  var btnCurrent = document.getElementById("mode-current");
-  var btnCandidate = document.getElementById("mode-candidate");
-  var cols = 20, rows = 5, cells = [];
-  for (var r = 0; r < rows; r++) {
-    for (var c = 0; c < cols; c++) { cells.push({ r: r, c: c, key: c + r * 0.62 }); }
-  }
-  cells.sort(function (a, b) { return a.key - b.key || a.r - b.r; });
-  var dots = cells.map(function (cell, i) {
-    var dot = document.createElementNS(NS, "circle");
-    dot.setAttribute("cx", String(9 + cell.c * 14.84));
-    dot.setAttribute("cy", String(16 + cell.r * 35));
-    dot.setAttribute("r", "5");
-    dot.setAttribute("class", "dot");
-    dot.style.transitionDelay = (i >= CURRENT && i < CANDIDATE && !reduceMotion) ? ((i - CURRENT) * 45) + "ms" : "0ms";
-    field.appendChild(dot);
-    return dot;
-  });
-  var touched = false;
-  function setMode(mode) {
-    demo.setAttribute("data-mode", mode);
-    var isCandidate = mode === "candidate";
-    btnCurrent.setAttribute("aria-pressed", String(!isCandidate));
-    btnCandidate.setAttribute("aria-pressed", String(isCandidate));
-    countTo(readout, isCandidate ? CANDIDATE : CURRENT);
-    dots.forEach(function (dot, i) {
-      var cls = "dot";
-      if (i < CURRENT) { cls += " is-done"; }
-      else if (i < CANDIDATE && isCandidate) { cls += " is-new"; }
-      dot.setAttribute("class", cls);
-    });
-  }
-  btnCurrent.addEventListener("click", function () { touched = true; setMode("current"); });
-  btnCandidate.addEventListener("click", function () { touched = true; setMode("candidate"); });
-  setMode("current");
-  if (!reduceMotion) { window.setTimeout(function () { if (!touched) { setMode("candidate"); } }, 1600); }
+  /* Autonomy Map demo: current agent and tested candidate side by side, 100 sample cases each */
+  (function () {
+    var CURRENT = 61, CANDIDATE = 72, NS = "http://www.w3.org/2000/svg";
+    var demo = document.getElementById("map-demo");
+    var fieldCur = document.getElementById("field-cur"), fieldCand = document.getElementById("field");
+    if (!demo || !fieldCur || !fieldCand) { return; }
+    var numCur = document.getElementById("readout-cur"), numCand = document.getElementById("readout-num");
+    var deltaNum = document.getElementById("delta-num"), compare = document.getElementById("compare");
+    function build(svg) {
+      var list = [];
+      for (var i = 0; i < 100; i++) {
+        var c = i % 10, r = Math.floor(i / 10);
+        var dot = document.createElementNS(NS, "circle");
+        dot.setAttribute("cx", String(10 + c * 20)); dot.setAttribute("cy", String(10 + r * 20)); dot.setAttribute("r", "7");
+        dot.setAttribute("class", "dot"); dot.setAttribute("data-i", String(i));
+        svg.appendChild(dot); list.push(dot);
+      }
+      return list;
+    }
+    var cur = build(fieldCur), cand = build(fieldCand), timers = [];
+    function finalState() {
+      cur.forEach(function (d, i) { d.setAttribute("class", "dot" + (i < CURRENT ? " is-done" : i < CANDIDATE ? " is-lost" : "")); });
+      cand.forEach(function (d, i) { d.setAttribute("class", "dot" + (i < CURRENT ? " is-done" : i < CANDIDATE ? " is-new" : "")); });
+      numCur.textContent = CURRENT + "%"; numCand.textContent = CANDIDATE + "%"; deltaNum.textContent = "+" + (CANDIDATE - CURRENT);
+      compare.classList.add("is-done");
+    }
+    function later(fn, ms) { timers.push(window.setTimeout(fn, ms)); }
+    function play() {
+      timers.forEach(window.clearTimeout); timers = [];
+      if (reduceMotion) { finalState(); return; }
+      compare.classList.remove("is-done");
+      cur.concat(cand).forEach(function (d) { d.setAttribute("class", "dot"); });
+      numCur.textContent = "0%"; numCand.textContent = "0%"; deltaNum.textContent = "+0";
+      for (var i = 0; i < CURRENT; i++) {
+        (function (i) { later(function () { cur[i].setAttribute("class", "dot is-done"); cand[i].setAttribute("class", "dot is-done"); }, 200 + i * 14); })(i);
+      }
+      later(function () { countTo(numCur, CURRENT); countTo(numCand, CURRENT); }, 200);
+      var t0 = 200 + CURRENT * 14 + 350;
+      later(function () { for (var j = CURRENT; j < CANDIDATE; j++) { cur[j].setAttribute("class", "dot is-lost"); } }, t0);
+      for (var k = CURRENT; k < CANDIDATE; k++) {
+        (function (k) { later(function () { cand[k].setAttribute("class", "dot is-new is-pop"); deltaNum.textContent = "+" + (k - CURRENT + 1); numCand.textContent = (k + 1) + "%"; }, t0 + 600 + (k - CURRENT) * 110); })(k);
+      }
+      later(function () { compare.classList.add("is-done"); }, t0 + 600 + (CANDIDATE - CURRENT) * 110 + 100);
+    }
+    document.getElementById("cmp-replay").addEventListener("click", play);
+    finalState();
+    if (!reduceMotion && "IntersectionObserver" in window) {
+      var seen = false;
+      new IntersectionObserver(function (en, obs) { if (en[0].isIntersecting && !seen) { seen = true; play(); obs.disconnect(); } }, { threshold: 0.35 }).observe(compare);
+    }
+    demo._cases = { cur: cur, cand: cand, CURRENT: CURRENT, CANDIDATE: CANDIDATE };
+  })();
 
   /* Boundary check simulator */
   var sim = document.getElementById("sim");

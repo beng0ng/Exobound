@@ -87,7 +87,11 @@
           </svg>
         </div>
         <div class="graph-foot">
-          <div class="readout"><span class="readout-num" id="g-readout">61%</span><span class="readout-label">correct autonomous completion</span></div>
+          <div class="g-compare" aria-label="Correct autonomous completion">
+            <div class="gc" data-col="current"><small>Current agent</small><b>61%</b></div>
+            <div class="gc-delta"><span>+11 pts</span><svg viewBox="0 0 40 16" aria-hidden="true"><path d="M2 8 H34 M28 2 L36 8 L28 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+            <div class="gc" data-col="candidate"><small>Tested candidate</small><b>72%</b></div>
+          </div>
           <p class="graph-detail" id="g-detail" aria-live="polite"></p>
         </div>
       </div>

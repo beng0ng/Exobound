@@ -110,10 +110,19 @@
             </fieldset>
           </div>
           <div class="sim-result" aria-live="polite">
-            <div class="verdict" id="verdict" data-state="proceed">
-              <div class="verdict-title" id="verdict-title">Books the job</div>
-              <div class="verdict-why" id="verdict-why">Every boundary check passes, so no dispatcher is needed.</div>
+            <div class="vs">
+              <div class="verdict vs-current" data-state="ask">
+                <div class="vs-label">Current agent</div>
+                <div class="verdict-title">Hands off</div>
+                <div class="verdict-why">It never reads certification, so a dispatcher finishes it.</div>
+              </div>
+              <div class="verdict" id="verdict" data-state="proceed">
+                <div class="vs-label">Tested candidate</div>
+                <div class="verdict-title" id="verdict-title">Books the job</div>
+                <div class="verdict-why" id="verdict-why">Every boundary check passes, so no dispatcher is needed.</div>
+              </div>
             </div>
+            <div class="vs-impact" id="vs-impact" data-state="gain"><span class="vs-impact-num">1</span><span class="vs-impact-text">handoff removed for this case</span></div>
             <ul class="checks" id="checks">
               <li data-check="request" data-ok="true"><span class="mark"></span><span>Not an emergency</span><span class="state">pass</span></li>
               <li data-check="cert" data-ok="true"><span class="mark"></span><span>Certification is current</span><span class="state">pass</span></li>
@@ -121,7 +130,6 @@
               <li data-check="tenant" data-ok="true"><span class="mark"></span><span>Tenant owns the job</span><span class="state">pass</span></li>
               <li data-check="price" data-ok="true"><span class="mark"></span><span>Price within authority</span><span class="state">pass</span></li>
             </ul>
-            <p class="caption">The current agent escalates all of these cases, because it never reads certification.</p>
           </div>
         </form>
       </div>

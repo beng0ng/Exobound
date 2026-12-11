@@ -219,7 +219,7 @@
   (function () {
     if (!byId("graph-demo")) { return; }
   /* Autonomy Map: action graph */
-  var graphDemo = byId("graph-demo"), graphDetail = byId("g-detail"), graphReadout = byId("g-readout");
+  var graphDemo = byId("graph-demo"), graphDetail = byId("g-detail");
   var graphNodes = Array.prototype.slice.call(graphDemo.querySelectorAll(".node"));
   var graphPicked = "gate";
   var graphText = {
@@ -237,7 +237,7 @@
     var title = document.createElement("b"); title.textContent = entry[0];
     graphDetail.appendChild(title); graphDetail.appendChild(document.createTextNode(entry[1]));
     graphNodes.forEach(function (n) { n.setAttribute("aria-pressed", String(n.getAttribute("data-node") === graphPicked)); });
-    countTo(graphReadout, mode === "candidate" ? 72 : 61);
+    each(graphDemo.querySelectorAll(".gc"), function (g) { g.classList.toggle("is-active", g.getAttribute("data-col") === mode); });
     byId("g-current").setAttribute("aria-pressed", String(mode === "current"));
     byId("g-candidate").setAttribute("aria-pressed", String(mode === "candidate"));
   }
@@ -504,38 +504,62 @@
     } else { run(true); }
   })();
 
-  /* Hero dots: hover or tap a dot to read its case (sample data) */
+  /* Hero comparison: point at a case to see it in both runs (sample data) */
   (function () {
-    var field = byId("field"), demo = byId("map-demo");
-    if (!field || !demo) { return; }
-    var wrap = document.createElement("div"); wrap.className = "field-wrap";
-    field.parentNode.insertBefore(wrap, field); wrap.appendChild(field);
+    var compare = byId("compare"), demo = byId("map-demo");
+    if (!compare || !demo) { return; }
     var tip = document.createElement("div"); tip.className = "dot-tip"; tip.hidden = true; tip.setAttribute("role", "status");
-    wrap.appendChild(tip);
-    var hint = document.createElement("p"); hint.className = "field-hint"; hint.textContent = finePointer ? "Point at any dot to see its case." : "Tap any dot to see its case.";
-    wrap.appendChild(hint);
-    var reasons = ["Emergency, so a person decides", "Slot gone at commit, so it escalates", "Price above the agent's authority", "Job belongs to another tenant"];
-    var hot = null;
+    compare.appendChild(tip);
+    var hint = document.createElement("p"); hint.className = "field-hint"; hint.textContent = finePointer ? "Point at any case to compare both runs." : "Tap any case to compare both runs.";
+    compare.parentNode.insertBefore(hint, compare.nextSibling);
+    var reasons = ["an emergency, so a person decides", "the slot is gone at commit", "the price is above the agent's authority", "the job belongs to another tenant"];
+    var lit = [];
     function describe(i) {
-      var cand = demo.getAttribute("data-mode") === "candidate";
-      if (i < 61) { return ["Case " + (i + 1), "Completed correctly, no handoff."]; }
-      if (i < 72) { return ["Case " + (i + 1), cand ? "Gained: the candidate reads certification first, then books." : "Handed off: certification unknown."]; }
-      return ["Case " + (i + 1), "Handed off: " + reasons[i % reasons.length] + "."];
+      if (i < 61) { return ["Both runs complete it correctly."]; }
+      if (i < 72) { return ["Current: hands off, certification unknown.", "Candidate: reads certification, books the job."]; }
+      return ["Both hand off: " + reasons[i % reasons.length] + "."];
     }
     function show(dot) {
-      if (hot) { hot.classList.remove("is-hover"); }
-      hot = dot; dot.classList.add("is-hover");
-      var d = describe(Array.prototype.indexOf.call(field.querySelectorAll(".dot"), dot));
-      tip.innerHTML = ""; var b = document.createElement("b"); b.textContent = d[0] + " · sample"; tip.appendChild(b); tip.appendChild(document.createTextNode(d[1]));
-      var wr = wrap.getBoundingClientRect(), r = dot.getBoundingClientRect();
-      var x = Math.min(Math.max(r.left + r.width / 2 - wr.left, 110), wr.width - 110);
-      tip.style.left = x + "px"; tip.style.top = (r.top - wr.top) + "px"; tip.hidden = false;
+      var i = Number(dot.getAttribute("data-i"));
+      lit.forEach(function (d) { d.classList.remove("is-twin"); });
+      lit = Array.prototype.slice.call(compare.querySelectorAll('.dot[data-i="' + i + '"]'));
+      lit.forEach(function (d) { d.classList.add("is-twin"); });
+      tip.innerHTML = "";
+      var b = document.createElement("b"); b.textContent = "Case " + (i + 1) + " · sample"; tip.appendChild(b);
+      describe(i).forEach(function (line) { var s = document.createElement("span"); s.textContent = line; tip.appendChild(s); });
+      var cr = compare.getBoundingClientRect(), r = dot.getBoundingClientRect();
+      var x = Math.min(Math.max(r.left + r.width / 2 - cr.left, 120), cr.width - 120);
+      tip.style.left = x + "px"; tip.style.top = (r.top - cr.top) + "px"; tip.hidden = false;
     }
-    function hide() { if (hot) { hot.classList.remove("is-hover"); hot = null; } tip.hidden = true; }
-    field.addEventListener("pointerover", function (e) { if (e.target.classList && e.target.classList.contains("dot")) { show(e.target); } });
-    field.addEventListener("pointerleave", hide);
-    field.addEventListener("click", function (e) { if (e.target.classList && e.target.classList.contains("dot")) { show(e.target); } });
-    document.addEventListener("pointerdown", function (e) { if (!field.contains(e.target)) { hide(); } });
+    function hide() { lit.forEach(function (d) { d.classList.remove("is-twin"); }); lit = []; tip.hidden = true; }
+    compare.addEventListener("pointerover", function (e) { if (e.target.classList && e.target.classList.contains("dot")) { show(e.target); } });
+    compare.addEventListener("pointerleave", hide);
+    compare.addEventListener("click", function (e) { if (e.target.classList && e.target.classList.contains("dot")) { show(e.target); } });
+    document.addEventListener("pointerdown", function (e) { if (!compare.contains(e.target)) { hide(); } });
+  })();
+
+  /* Booking example: show what changes for this case, next to the current agent */
+  (function () {
+    var verdict = byId("verdict"), impact = byId("vs-impact");
+    if (!verdict || !impact) { return; }
+    var num = impact.querySelector(".vs-impact-num"), text = impact.querySelector(".vs-impact-text");
+    function render() {
+      var gain = verdict.getAttribute("data-state") === "proceed";
+      impact.setAttribute("data-state", gain ? "gain" : "same");
+      num.textContent = gain ? "1" : "0";
+      text.textContent = gain ? "handoff removed for this case" : "handoffs removed. This case still needs a person.";
+      impact.classList.remove("is-pop"); void impact.offsetWidth; impact.classList.add("is-pop");
+    }
+    new MutationObserver(render).observe(verdict, { attributes: true, attributeFilter: ["data-state"] });
+    render();
+  })();
+
+  /* Frontier: show the gain while the candidate is inside the limit */
+  (function () {
+    var range = byId("fr-range"), gain = byId("fr-gain"), chip = byId("fr-delta");
+    if (!range || !gain || !chip) { return; }
+    function render() { var on = Number(range.value) >= 400; gain.classList.toggle("is-off", !on); chip.hidden = !on; }
+    range.addEventListener("input", render); render();
   })();
 
   /* Frontier: drag the limit straight on the chart */
@@ -608,47 +632,58 @@
   })();
   (function () {
     if (!document.getElementById("map-demo")) { return; }
-  /* Autonomy Map demo: 100 dots, one per percent of in-scope cases (sample data) */
-  var CURRENT = 61, CANDIDATE = 72;
-  var NS = "http://www.w3.org/2000/svg";
-  var field = document.getElementById("field");
-  var demo = document.getElementById("map-demo");
-  var readout = document.getElementById("readout-num");
-  var btnCurrent = document.getElementById("mode-current");
-  var btnCandidate = document.getElementById("mode-candidate");
-  var cols = 20, rows = 5, cells = [];
-  for (var r = 0; r < rows; r++) {
-    for (var c = 0; c < cols; c++) { cells.push({ r: r, c: c, key: c + r * 0.62 }); }
-  }
-  cells.sort(function (a, b) { return a.key - b.key || a.r - b.r; });
-  var dots = cells.map(function (cell, i) {
-    var dot = document.createElementNS(NS, "circle");
-    dot.setAttribute("cx", String(9 + cell.c * 14.84));
-    dot.setAttribute("cy", String(16 + cell.r * 35));
-    dot.setAttribute("r", "5");
-    dot.setAttribute("class", "dot");
-    dot.style.transitionDelay = (i >= CURRENT && i < CANDIDATE && !reduceMotion) ? ((i - CURRENT) * 45) + "ms" : "0ms";
-    field.appendChild(dot);
-    return dot;
-  });
-  var touched = false;
-  function setMode(mode) {
-    demo.setAttribute("data-mode", mode);
-    var isCandidate = mode === "candidate";
-    btnCurrent.setAttribute("aria-pressed", String(!isCandidate));
-    btnCandidate.setAttribute("aria-pressed", String(isCandidate));
-    countTo(readout, isCandidate ? CANDIDATE : CURRENT);
-    dots.forEach(function (dot, i) {
-      var cls = "dot";
-      if (i < CURRENT) { cls += " is-done"; }
-      else if (i < CANDIDATE && isCandidate) { cls += " is-new"; }
-      dot.setAttribute("class", cls);
-    });
-  }
-  btnCurrent.addEventListener("click", function () { touched = true; setMode("current"); });
-  btnCandidate.addEventListener("click", function () { touched = true; setMode("candidate"); });
-  setMode("current");
-  if (!reduceMotion) { window.setTimeout(function () { if (!touched) { setMode("candidate"); } }, 1600); }
+  /* Autonomy Map demo: current agent and tested candidate side by side, 100 sample cases each */
+  (function () {
+    var CURRENT = 61, CANDIDATE = 72, NS = "http://www.w3.org/2000/svg";
+    var demo = document.getElementById("map-demo");
+    var fieldCur = document.getElementById("field-cur"), fieldCand = document.getElementById("field");
+    if (!demo || !fieldCur || !fieldCand) { return; }
+    var numCur = document.getElementById("readout-cur"), numCand = document.getElementById("readout-num");
+    var deltaNum = document.getElementById("delta-num"), compare = document.getElementById("compare");
+    function build(svg) {
+      var list = [];
+      for (var i = 0; i < 100; i++) {
+        var c = i % 10, r = Math.floor(i / 10);
+        var dot = document.createElementNS(NS, "circle");
+        dot.setAttribute("cx", String(10 + c * 20)); dot.setAttribute("cy", String(10 + r * 20)); dot.setAttribute("r", "7");
+        dot.setAttribute("class", "dot"); dot.setAttribute("data-i", String(i));
+        svg.appendChild(dot); list.push(dot);
+      }
+      return list;
+    }
+    var cur = build(fieldCur), cand = build(fieldCand), timers = [];
+    function finalState() {
+      cur.forEach(function (d, i) { d.setAttribute("class", "dot" + (i < CURRENT ? " is-done" : i < CANDIDATE ? " is-lost" : "")); });
+      cand.forEach(function (d, i) { d.setAttribute("class", "dot" + (i < CURRENT ? " is-done" : i < CANDIDATE ? " is-new" : "")); });
+      numCur.textContent = CURRENT + "%"; numCand.textContent = CANDIDATE + "%"; deltaNum.textContent = "+" + (CANDIDATE - CURRENT);
+      compare.classList.add("is-done");
+    }
+    function later(fn, ms) { timers.push(window.setTimeout(fn, ms)); }
+    function play() {
+      timers.forEach(window.clearTimeout); timers = [];
+      if (reduceMotion) { finalState(); return; }
+      compare.classList.remove("is-done");
+      cur.concat(cand).forEach(function (d) { d.setAttribute("class", "dot"); });
+      numCur.textContent = "0%"; numCand.textContent = "0%"; deltaNum.textContent = "+0";
+      for (var i = 0; i < CURRENT; i++) {
+        (function (i) { later(function () { cur[i].setAttribute("class", "dot is-done"); cand[i].setAttribute("class", "dot is-done"); }, 200 + i * 14); })(i);
+      }
+      later(function () { countTo(numCur, CURRENT); countTo(numCand, CURRENT); }, 200);
+      var t0 = 200 + CURRENT * 14 + 350;
+      later(function () { for (var j = CURRENT; j < CANDIDATE; j++) { cur[j].setAttribute("class", "dot is-lost"); } }, t0);
+      for (var k = CURRENT; k < CANDIDATE; k++) {
+        (function (k) { later(function () { cand[k].setAttribute("class", "dot is-new is-pop"); deltaNum.textContent = "+" + (k - CURRENT + 1); numCand.textContent = (k + 1) + "%"; }, t0 + 600 + (k - CURRENT) * 110); })(k);
+      }
+      later(function () { compare.classList.add("is-done"); }, t0 + 600 + (CANDIDATE - CURRENT) * 110 + 100);
+    }
+    document.getElementById("cmp-replay").addEventListener("click", play);
+    finalState();
+    if (!reduceMotion && "IntersectionObserver" in window) {
+      var seen = false;
+      new IntersectionObserver(function (en, obs) { if (en[0].isIntersecting && !seen) { seen = true; play(); obs.disconnect(); } }, { threshold: 0.35 }).observe(compare);
+    }
+    demo._cases = { cur: cur, cand: cand, CURRENT: CURRENT, CANDIDATE: CANDIDATE };
+  })();
 
   })();
   (function () {
