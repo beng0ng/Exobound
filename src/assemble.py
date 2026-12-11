@@ -30,7 +30,7 @@ flow_init = '''  var demo = document.getElementById("map-demo");
     var sub = hero.classList.contains("hero-sub");
     caseFlow(hero, {
       ink: [14, 15, 17], wait: [154, 79, 6], gain: [10, 116, 88], loss: [154, 79, 6], ground: "#F5F6F3",
-      on: 0.5, off: 0.42, lane: 0.075, line: 0.2, label: 0.6, calm: 0.3,
+      on: 0.26, off: 0.22, lane: 0, line: 0.12, label: 0, calm: 0.12,
       quiet: ".hero-copy, .sub-copy", ignore: "#map-demo",
       base: sub ? function () { return 0.64; } : function () { return demo && demo.getAttribute("data-mode") === "candidate" ? 0.44 : 0.3; }
     });
@@ -39,7 +39,7 @@ flow_init = '''  var demo = document.getElementById("map-demo");
   if (close) {
     caseFlow(close, {
       ink: [255, 255, 255], wait: [232, 160, 74], gain: [69, 201, 160], loss: [232, 160, 74], ground: "#0E0F11",
-      on: 0.55, off: 0.5, lane: 0.085, line: 0.24, label: 0.6, calm: 0.26,
+      on: 0.3, off: 0.26, lane: 0, line: 0.14, label: 0, calm: 0.12,
       quiet: "h2, .lead, .close-actions, .bring", ignore: null,
       base: function () { return 0.62; }
     });

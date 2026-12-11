@@ -478,3 +478,11 @@ a.card.tilt:hover, a.card.tilt:focus-visible { --ty: -2px; transform: perspectiv
   .gc b { font-size: 28px; }
   .vs .verdict-title { font-size: 16px; }
 }
+
+/* Background: fade the case flow out at the edges so it stays quiet behind content */
+.hero > .bg-field, .close > .bg-field {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 22%, #000 62%, transparent 100%), linear-gradient(to right, transparent 0, #000 38%, #000 100%);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to bottom, transparent 0, #000 22%, #000 62%, transparent 100%), linear-gradient(to right, transparent 0, #000 38%, #000 100%);
+  mask-composite: intersect;
+}

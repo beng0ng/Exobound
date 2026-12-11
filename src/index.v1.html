@@ -1120,7 +1120,7 @@ dialog.pilot::backdrop { background: rgba(14, 15, 17, 0.56); -webkit-backdrop-fi
     host.insertBefore(canvas, host.firstChild);
     var ctx = canvas.getContext("2d");
     var lanesLayer = document.createElement("canvas");
-    var LANE = 34, FAST = 64, SLOW = 13, EVERY = 1.9, REACH = 150, RIPPLE_LIFE = 1.5, RIPPLE_SPEED = 460;
+    var LANE = 66, FAST = 56, SLOW = 12, EVERY = 4.6, REACH = 140, RIPPLE_LIFE = 1.5, RIPPLE_SPEED = 460;
     var w = 0, h = 0, dpr = 1, lanes = 0, oy = 0, count = 0;
     var laneY, lanePace, laneEdge, tx, tlane, tside, tflash, tkind, tangle;
     var quiet = [], floor = opts.calm;
@@ -1183,7 +1183,7 @@ dialog.pilot::backdrop { background: rgba(14, 15, 17, 0.56); -webkit-backdrop-fi
       lc.setTransform(dpr, 0, 0, dpr, 0, 0);
       lc.clearRect(0, 0, w, h);
       lc.strokeStyle = inkCss; lc.lineWidth = 1;
-      for (l = 0; l < lanes; l++) {
+      for (l = 0; l < lanes && opts.lane > 0; l++) {
         for (var x = 0; x < w; x += 17) {
           lc.globalAlpha = opts.lane * calmAt(x + 8, laneY[l]);
           lc.beginPath(); lc.moveTo(x, laneY[l]); lc.lineTo(Math.min(w, x + 17), laneY[l]); lc.stroke();
@@ -1221,9 +1221,9 @@ dialog.pilot::backdrop { background: rgba(14, 15, 17, 0.56); -webkit-backdrop-fi
         laneEdge[l] = edge(laneY[l]);
         ctx.globalAlpha = Math.min(1, opts.line * 2.6) * calmAt(laneEdge[l], laneY[l]);
         ctx.fillStyle = opts.ground;
-        ctx.beginPath(); ctx.arc(laneEdge[l], laneY[l], 3.2, 0, 6.2832); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.arc(laneEdge[l], laneY[l], 2.2, 0, 6.2832); ctx.fill(); ctx.stroke();
       }
-      if (w >= 720) {
+      if (w >= 720 && opts.label > 0) {
         var topY = oy + LANE / 2, ex = edge(topY);
         ctx.font = "500 10.5px \"IBM Plex Mono\", ui-monospace, monospace";
         ctx.textBaseline = "middle"; ctx.fillStyle = inkCss; ctx.globalAlpha = opts.label;
@@ -1262,11 +1262,11 @@ dialog.pilot::backdrop { background: rgba(14, 15, 17, 0.56); -webkit-backdrop-fi
         var a = tangle[k] + arc(tangle[k], want) * turn;
         tangle[k] = a;
 
-        var alpha = (s ? opts.on : opts.off) + near * 0.25;
-        var len = (s ? 10 : 7) + near * 2.5;
-        ctx.lineWidth = s ? 2 : 1.4;
+        var alpha = (s ? opts.on : opts.off) + near * 0.16;
+        var len = (s ? 9 : 6) + near * 2;
+        ctx.lineWidth = s ? 1.5 : 1.2;
         if (f > 0) {
-          alpha += (0.95 - alpha) * f; len += f * 3;
+          alpha += (0.6 - alpha) * f; len += f * 2;
           ctx.strokeStyle = mix(s ? opts.ink : opts.wait, tkind[k] ? opts.gain : opts.loss, Math.min(1, f * 1.6));
           f -= dt * (tkind[k] ? 0.8 : 1.6);
           tflash[k] = f > 0 ? f : 0;
@@ -1328,7 +1328,7 @@ dialog.pilot::backdrop { background: rgba(14, 15, 17, 0.56); -webkit-backdrop-fi
   if (hero) {
     caseFlow(hero, {
       ink: [14, 15, 17], wait: [154, 79, 6], gain: [10, 116, 88], loss: [154, 79, 6], ground: "#F5F6F3",
-      on: 0.5, off: 0.42, lane: 0.075, line: 0.2, label: 0.6, calm: 0.3,
+      on: 0.26, off: 0.22, lane: 0, line: 0.12, label: 0, calm: 0.12,
       quiet: ".hero-copy", ignore: "#map-demo",
       base: function () { return demo && demo.getAttribute("data-mode") === "candidate" ? 0.44 : 0.3; }
     });
@@ -1337,7 +1337,7 @@ dialog.pilot::backdrop { background: rgba(14, 15, 17, 0.56); -webkit-backdrop-fi
   if (close) {
     caseFlow(close, {
       ink: [255, 255, 255], wait: [232, 160, 74], gain: [69, 201, 160], loss: [232, 160, 74], ground: "#0E0F11",
-      on: 0.55, off: 0.5, lane: 0.085, line: 0.24, label: 0.6, calm: 0.26,
+      on: 0.3, off: 0.26, lane: 0, line: 0.14, label: 0, calm: 0.12,
       quiet: "h2, .lead, .close-actions, .bring", ignore: null,
       base: function () { return 0.62; }
     });
