@@ -1,0 +1,1352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ExoBound website</title>
+<link rel="icon" href="mark.png">
+<style>
+@font-face { font-family: "Lexend Variable"; src: url("fonts/lexend-latin-wght-normal.woff2") format("woff2-variations"); font-weight: 100 900; font-style: normal; font-display: swap; }
+@font-face { font-family: "IBM Plex Sans Variable"; src: url("fonts/ibm-plex-sans-latin-wght-normal.woff2") format("woff2-variations"); font-weight: 100 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "IBM Plex Mono"; src: url("fonts/ibm-plex-mono-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "IBM Plex Mono"; src: url("fonts/ibm-plex-mono-latin-500-normal.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: swap; }
+
+:root {
+  /* Layout idea: left-led 12-column page under one pinned nav. Monochrome brand; color appears only for the two boundary states, proceed and ask a person. */
+  color-scheme: light;
+  --paper: #F5F6F3;
+  --surface: #FFFFFF;
+  --ink: #0E0F11;
+  --ink-2: #4B5058;
+  --line: #DCDFDA;
+  --proceed: #0A7458;
+  --proceed-tint: #DCF0E8;
+  --ask: #9A4F06;
+  --ask-tint: #F7E7D1;
+
+  --font-display: "Lexend Variable", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans Variable", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  --container: 1280px;
+  --container-text: 1120px;
+  --gutter: 48px;
+  --grid-gap: 16px;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --space-20: 80px;
+  --space-24: 96px;
+
+  --section-y: 96px;
+  --section-y-tight: 48px;
+  --section-y-break: 128px;
+
+  --nav-height: 64px;
+
+  --text-h1: 56px;
+  --text-h2: 40px;
+  --text-h3: 24px;
+  --text-close: 64px;
+  --text-lead: 20px;
+  --text-body: 16px;
+  --text-small: 14px;
+  --leading-display: 1.05;
+  --leading-body: 1.5;
+  --tracking-display: -0.02em;
+  --measure: 560px;
+
+  --button-hero-height: 44px;
+  --button-nav-height: 36px;
+  --button-padding-x: 20px;
+  --radius-button: 8px;
+  --radius-card: 12px;
+  --card-padding: 24px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--font-body); font-size: var(--text-body); line-height: var(--leading-body); font-weight: 400; -webkit-font-smoothing: antialiased; }
+img, svg { max-width: 100%; }
+img { height: auto; }
+a { color: inherit; }
+h1, h2, h3, p, ul, ol, dl, dd, figure { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+h1, h2, h3 { font-family: var(--font-display); font-weight: 500; letter-spacing: var(--tracking-display); text-wrap: balance; }
+h1 { font-size: var(--text-h1); line-height: var(--leading-display); }
+h2 { font-size: var(--text-h2); line-height: 1.1; }
+h3 { font-size: var(--text-h3); line-height: 1.2; letter-spacing: -0.01em; }
+code, .mono { font-family: var(--font-mono); font-size: 0.875em; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 4px; }
+.on-dark :focus-visible { outline-color: var(--surface); }
+section[id], div[id="top"] { scroll-margin-top: calc(var(--nav-height) + 24px); }
+
+.wrap { width: 100%; max-width: calc(var(--container) + 2 * var(--gutter)); margin: 0 auto; padding: 0 var(--gutter); }
+.wrap-text { max-width: calc(var(--container-text) + 2 * var(--gutter)); }
+.grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--grid-gap); }
+.section { padding: var(--section-y) 0; }
+.section-white { background: var(--surface); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.lead { font-size: var(--text-lead); line-height: 1.5; color: var(--ink-2); max-width: var(--measure); }
+.muted { color: var(--ink-2); }
+.eyebrow { font-family: var(--font-mono); font-size: 13px; font-weight: 500; letter-spacing: 0.02em; color: var(--ink-2); }
+.stack { display: flex; flex-direction: column; }
+.section-head { display: flex; flex-direction: column; gap: var(--space-4); margin-bottom: var(--space-12); max-width: 720px; }
+
+.skip { position: absolute; left: 16px; top: -48px; background: var(--ink); color: var(--surface); padding: 8px 12px; border-radius: 6px; z-index: 100; }
+.skip:focus { top: 12px; }
+
+/* Buttons */
+.btn { display: inline-flex; align-items: center; justify-content: center; height: var(--button-hero-height); padding: 0 var(--button-padding-x); border-radius: var(--radius-button); font-family: var(--font-body); font-size: 15px; font-weight: 500; text-decoration: none; white-space: nowrap; border: 1px solid transparent; cursor: pointer; transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.15s ease; }
+.btn-primary { background: var(--ink); color: var(--surface); }
+.btn-primary:hover { background: #2A2D33; }
+.btn-secondary { background: transparent; color: var(--ink); border-color: #B9BDB7; }
+.btn-secondary:hover { border-color: var(--ink); }
+.btn-nav { height: var(--button-nav-height); padding: 0 16px; font-size: 14px; }
+.on-dark .btn-primary { background: var(--surface); color: var(--ink); }
+.on-dark .btn-primary:hover { background: #E4E6E1; }
+.on-dark .btn-secondary { color: var(--surface); border-color: #5B6068; }
+.on-dark .btn-secondary:hover { border-color: var(--surface); }
+
+/* Nav */
+.nav { position: sticky; top: 0; z-index: 50; height: var(--nav-height); background: rgba(245, 246, 243, 0.92); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+.nav-row { height: 100%; display: flex; align-items: center; gap: var(--space-8); }
+.brand { display: inline-flex; align-items: center; flex: none; }
+.brand img { display: block; height: 26px; width: auto; }
+.nav-row > nav { margin-right: auto; }
+.nav-links { display: flex; gap: var(--space-1); }
+.nav-links a { display: inline-flex; align-items: center; height: 36px; padding: 0 12px; border-radius: 6px; font-size: 14px; font-weight: 450; color: var(--ink-2); text-decoration: none; }
+.nav-links a:hover { color: var(--ink); background: rgba(14, 15, 17, 0.05); }
+.menu-btn { display: none; height: 36px; padding: 0 12px; border: 1px solid #B9BDB7; border-radius: var(--radius-button); background: transparent; font: 500 14px var(--font-body); color: var(--ink); cursor: pointer; }
+
+/* Hero */
+.hero { position: relative; overflow: hidden; padding: var(--section-y) 0 var(--section-y-tight); }
+.bg-field { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; z-index: 0; }
+.hero > .bg-field { -webkit-mask-image: linear-gradient(to bottom, #000 78%, transparent); mask-image: linear-gradient(to bottom, #000 78%, transparent); }
+.hero > .wrap, .close > .wrap { position: relative; z-index: 1; }
+.hero-copy { grid-column: span 5; display: flex; flex-direction: column; gap: var(--space-6); align-self: center; padding-right: var(--space-4); }
+.hero-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-2); }
+.hero-notes { display: flex; flex-wrap: wrap; gap: 6px 20px; font-size: var(--text-small); color: var(--ink-2); }
+.hero-notes li { display: inline-flex; align-items: center; gap: 8px; }
+.hero-notes li::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--proceed); }
+.hero-demo { grid-column: span 7; }
+
+/* Product panel (hero demo and simulator share the chrome) */
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-card); box-shadow: 0 1px 2px rgba(14, 15, 17, 0.04), 0 12px 32px -12px rgba(14, 15, 17, 0.12); overflow: hidden; }
+.panel-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); padding: 12px var(--space-4); border-bottom: 1px solid var(--line); }
+.panel-title { font-family: var(--font-display); font-weight: 500; font-size: 15px; letter-spacing: -0.01em; }
+.tag { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 999px; border: 1px solid var(--line); font-family: var(--font-mono); font-size: 11.5px; color: var(--ink-2); white-space: nowrap; }
+.seg { display: inline-flex; padding: 3px; border-radius: 9px; background: #ECEEE9; margin-left: auto; }
+.seg button { height: 30px; padding: 0 12px; border: 0; border-radius: 6px; background: transparent; font: 500 13px var(--font-body); color: var(--ink-2); cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgba(14, 15, 17, 0.12); }
+
+.map-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.map-path { padding: var(--space-6); border-right: 1px solid var(--line); }
+.map-path h3 { font-size: 15px; letter-spacing: 0; font-family: var(--font-body); font-weight: 600; margin-bottom: var(--space-4); }
+.path { display: flex; flex-direction: column; gap: 0; }
+.path li { position: relative; padding: 0 0 18px 28px; }
+.path li:last-child { padding-bottom: 0; }
+.path li::before { content: ""; position: absolute; left: 5px; top: 5px; width: 11px; height: 11px; border-radius: 50%; border: 2px solid var(--ink); background: var(--surface); }
+.path li::after { content: ""; position: absolute; left: 10px; top: 20px; bottom: 0; width: 1px; background: var(--line); }
+.path li:last-child::after { display: none; }
+.path .step-name { font-weight: 600; font-size: 14.5px; line-height: 1.35; }
+.path .step-detail { font-size: 13.5px; line-height: 1.45; color: var(--ink-2); margin-top: 2px; }
+.path li.is-ask::before { border-color: var(--ask); background: var(--ask-tint); }
+.path li.is-proceed::before { border-color: var(--proceed); background: var(--proceed-tint); }
+.path li.is-ask .step-name { color: var(--ask); }
+.path li.is-proceed .step-name { color: var(--proceed); }
+[data-mode="current"] .only-candidate, [data-mode="candidate"] .only-current { display: none; }
+
+.map-field { padding: var(--space-6); display: flex; flex-direction: column; gap: var(--space-4); }
+.readout { display: flex; align-items: baseline; gap: var(--space-3); }
+.readout-num { font-family: var(--font-display); font-weight: 500; font-size: 56px; line-height: 1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.readout-label { font-size: 13.5px; line-height: 1.35; color: var(--ink-2); max-width: 150px; }
+.field { display: block; width: 100%; height: auto; }
+.dot { fill: transparent; stroke: #B9BDB7; stroke-width: 1.5; transition: fill 0.35s ease, stroke 0.35s ease; }
+.dot.is-done { fill: var(--ink); stroke: var(--ink); }
+.dot.is-new { fill: var(--proceed); stroke: var(--proceed); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12.5px; color: var(--ink-2); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; border: 1.5px solid #B9BDB7; }
+.legend i.k-done { background: var(--ink); border-color: var(--ink); }
+.legend i.k-new { background: var(--proceed); border-color: var(--proceed); }
+.map-foot { display: flex; flex-wrap: wrap; gap: 8px 24px; padding: 12px var(--space-4); border-top: 1px solid var(--line); font-size: 13px; color: var(--ink-2); background: #FAFBF9; }
+.map-foot b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* Outcomes band */
+.outcomes { padding: var(--section-y-tight) 0 var(--section-y); }
+.outcomes-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--grid-gap); border-top: 1px solid var(--ink); padding-top: var(--space-6); }
+.outcomes-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; margin-bottom: var(--space-4); }
+.outcome h3 { font-size: 20px; }
+.outcome p { font-size: var(--text-small); color: var(--ink-2); margin-top: 6px; max-width: 260px; }
+
+/* Pillars */
+.cards { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--grid-gap); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-card); padding: var(--card-padding); display: flex; flex-direction: column; gap: var(--space-3); }
+.card p { color: var(--ink-2); font-size: 15px; }
+.card .art { margin-top: auto; padding-top: var(--space-4); }
+.span-7 { grid-column: span 7; }
+.span-5 { grid-column: span 5; }
+.span-4 { grid-column: span 4; }
+.span-6 { grid-column: span 6; }
+.bars { display: flex; flex-direction: column; gap: 10px; }
+.bar-row { display: grid; grid-template-columns: 150px minmax(0, 1fr) 96px; align-items: center; gap: 12px; font-size: 13px; }
+.bar-row .mono { color: var(--ink-2); text-align: right; }
+.bar { height: 10px; border-radius: 5px; background: var(--ask-tint); overflow: hidden; }
+.bar span { display: block; height: 100%; background: var(--ink); border-radius: 5px 0 0 5px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { display: inline-flex; align-items: center; gap: 8px; height: 30px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line); font-size: 13px; background: var(--paper); }
+.chip::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--ink-2); }
+.chip.c-ask::before { background: var(--ask); }
+.chip.c-proceed::before { background: var(--proceed); }
+.diff { font-family: var(--font-mono); font-size: 12.5px; line-height: 1.7; background: #F7F8F5; border: 1px solid var(--line); border-radius: 8px; padding: 12px 0; overflow-x: auto; white-space: pre; }
+.diff span { display: block; padding: 0 14px; }
+.diff .add { background: var(--proceed-tint); color: #064A38; }
+.diff .del { background: var(--ask-tint); color: #6B3704; }
+.kv { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 16px; font-size: 13px; }
+.kv dt { font-family: var(--font-mono); font-size: 12px; color: var(--ink-2); padding-top: 1px; }
+.kv dd { color: var(--ink); }
+.mini-plot { display: block; width: 100%; height: auto; }
+
+/* Loop */
+.loop-side { grid-column: span 4; align-self: start; position: sticky; top: calc(var(--nav-height) + 32px); display: flex; flex-direction: column; gap: var(--space-4); }
+.loop-list { grid-column: 6 / span 7; display: flex; flex-direction: column; }
+.loop-step { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: var(--space-4); padding: var(--space-6) 0; border-top: 1px solid var(--line); }
+.loop-step:last-child { border-bottom: 1px solid var(--line); }
+.loop-num { font-family: var(--font-mono); font-size: 14px; font-weight: 500; color: var(--ink-2); padding-top: 5px; }
+.loop-step p { color: var(--ink-2); margin-top: 8px; max-width: 600px; }
+.loop-step .chips { margin-top: 14px; }
+.note { border-left: 2px solid var(--ink); padding: 2px 0 2px 14px; font-size: 15px; color: var(--ink-2); }
+
+/* Example */
+.example-copy { grid-column: span 5; display: flex; flex-direction: column; gap: var(--space-6); padding-right: var(--space-4); }
+.example-copy p { color: var(--ink-2); max-width: var(--measure); }
+.example-sim { grid-column: span 7; align-self: start; }
+.caption { font-size: 13px; color: var(--ink-2); }
+.sim-body { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
+.sim-controls { padding: var(--space-6); border-right: 1px solid var(--line); display: flex; flex-direction: column; gap: 18px; }
+.sim-controls fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+.sim-controls legend { padding: 0; font-size: 13px; font-weight: 600; margin-bottom: 8px; }
+.opts { display: flex; flex-wrap: wrap; gap: 6px; }
+.opts label { position: relative; }
+.opts input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.opts span { display: inline-flex; align-items: center; height: 32px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); font-size: 13.5px; color: var(--ink-2); }
+.opts input:checked + span { border-color: var(--ink); color: var(--ink); background: var(--paper); font-weight: 500; }
+.opts input:focus-visible + span { outline: 2px solid var(--ink); outline-offset: 2px; }
+.sim-result { padding: var(--space-6); display: flex; flex-direction: column; gap: var(--space-4); background: #FAFBF9; }
+.verdict { border-radius: 10px; padding: 16px; border: 1px solid; }
+.verdict[data-state="proceed"] { background: var(--proceed-tint); border-color: #9FD3BF; color: #064A38; }
+.verdict[data-state="ask"] { background: var(--ask-tint); border-color: #E6C597; color: #6B3704; }
+.verdict-title { font-family: var(--font-display); font-weight: 500; font-size: 20px; line-height: 1.2; letter-spacing: -0.01em; }
+.verdict-why { font-size: 14px; margin-top: 6px; }
+.checks { display: flex; flex-direction: column; gap: 8px; font-size: 13.5px; }
+.checks li { display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; align-items: center; gap: 8px; }
+.checks .mark { width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid var(--proceed); background: var(--proceed); }
+.checks li[data-ok="false"] .mark { background: transparent; border-color: var(--ask); }
+.checks .state { font-family: var(--font-mono); font-size: 12px; color: var(--proceed); }
+.checks li[data-ok="false"] .state { color: var(--ask); }
+
+/* Frontier */
+.frontier-fig { grid-column: span 7; }
+.frontier-fig figure { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-card); padding: var(--card-padding); }
+.frontier-fig figcaption { margin-top: 12px; }
+.frontier-defs { grid-column: span 5; display: flex; flex-direction: column; gap: var(--space-6); padding-left: var(--space-4); }
+.defs { display: flex; flex-direction: column; }
+.defs div { padding: 16px 0; border-top: 1px solid var(--line); }
+.defs div:last-child { border-bottom: 1px solid var(--line); }
+.defs dt { font-weight: 600; }
+.defs dd { color: var(--ink-2); font-size: 15px; margin-top: 4px; }
+.plot text { font-family: var(--font-body); font-size: 13px; fill: var(--ink-2); }
+.plot .lbl { fill: var(--ink); font-weight: 600; }
+
+/* Safeguards */
+.guard h3 { font-size: 20px; }
+.table-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--surface); margin-top: var(--space-12); }
+table { border-collapse: collapse; width: 100%; min-width: 640px; font-size: 15px; }
+caption { text-align: left; padding: 20px var(--card-padding) 12px; font-family: var(--font-display); font-weight: 500; font-size: 20px; letter-spacing: -0.01em; }
+th, td { text-align: left; vertical-align: top; padding: 14px var(--card-padding); border-top: 1px solid var(--line); }
+thead th { font-size: 13px; font-weight: 600; color: var(--ink-2); background: #FAFBF9; }
+tbody th { font-weight: 600; white-space: nowrap; }
+tbody td { color: var(--ink-2); }
+
+/* Close and footer */
+.dark { background: var(--ink); color: var(--surface); }
+.close { position: relative; overflow: hidden; padding: var(--section-y-break) 0 var(--section-y); }
+.close h2 { font-size: var(--text-close); line-height: 1.02; max-width: 900px; }
+.close .lead { color: #B4B8BF; margin-top: var(--space-6); }
+.close-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-8); }
+.bring { margin-top: var(--space-12); padding-top: var(--space-6); border-top: 1px solid #2E3138; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; font-size: 14px; color: #B4B8BF; }
+.bring .chip { background: transparent; border-color: #3A3E46; color: var(--surface); }
+.bring .chip::before { background: #8D929A; }
+/* Pilot request dialog */
+html:has(dialog[open]) { overflow: hidden; }
+dialog.pilot { width: min(560px, calc(100vw - 32px)); max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); padding: 0; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--surface); color: var(--ink); box-shadow: 0 24px 64px -16px rgba(14, 15, 17, 0.4); overflow: auto; }
+dialog.pilot::backdrop { background: rgba(14, 15, 17, 0.56); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+.pilot-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-4); padding: var(--space-6) var(--space-6) 0; }
+.pilot-head h2 { font-size: 24px; line-height: 1.2; letter-spacing: -0.01em; }
+.pilot-head p { margin-top: 6px; font-size: 15px; color: var(--ink-2); }
+.pilot-close { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border: 1px solid var(--line); border-radius: var(--radius-button); background: var(--surface); color: var(--ink); cursor: pointer; }
+.pilot-close:hover { border-color: var(--ink); }
+.pilot-form { display: grid; gap: var(--space-4); padding: var(--space-6); }
+.field-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); }
+.field label { display: block; margin-bottom: 6px; font-size: 14px; font-weight: 600; }
+.field label span { font-weight: 400; color: var(--ink-2); }
+.field input, .field textarea { display: block; width: 100%; height: 44px; padding: 0 12px; border: 1px solid #B9BDB7; border-radius: var(--radius-button); background: var(--surface); color: var(--ink); font: 400 16px/1.4 var(--font-body); }
+.field textarea { height: auto; min-height: 104px; padding: 10px 12px; resize: vertical; }
+.field input::placeholder, .field textarea::placeholder { color: #8A8F96; }
+.field input:focus-visible, .field textarea:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; border-color: var(--ink); }
+.pilot-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-1); }
+.pilot-note { font-size: 13px; color: var(--ink-2); }
+.pilot-note b { font-weight: 500; color: var(--ink); overflow-wrap: anywhere; }
+.pilot-status { font-size: 14px; color: #064A38; background: var(--proceed-tint); border-radius: var(--radius-button); padding: 10px 12px; }
+.pilot-status:empty { display: none; }
+.pilot-copy[hidden] { display: none; }
+.pilot-copy textarea { min-height: 150px; font-family: var(--font-mono); font-size: 13px; }
+.footer { padding: var(--space-12) 0 var(--space-12); border-top: 1px solid #2E3138; }
+.footer-grid { display: grid; grid-template-columns: minmax(0, 1.6fr) repeat(3, minmax(0, 1fr)); gap: var(--space-8) var(--grid-gap); }
+.footer img { display: block; height: 24px; width: auto; }
+.footer p { color: #B4B8BF; font-size: 14px; margin-top: 14px; max-width: 300px; }
+.footer h3 { font-family: var(--font-body); font-size: 13px; font-weight: 600; letter-spacing: 0; color: #8D929A; margin-bottom: 12px; }
+.footer li + li { margin-top: 8px; }
+.footer a { color: var(--surface); text-decoration: none; font-size: 14.5px; }
+.footer a:hover { text-decoration: underline; }
+.legal { margin-top: var(--space-12); font-size: 13px; color: #8D929A; }
+
+/* Responsive */
+@media (max-width: 1080px) {
+  :root { --gutter: 32px; --text-h1: 48px; --text-h2: 34px; --text-close: 52px; }
+  .hero-copy, .hero-demo, .example-copy, .example-sim, .frontier-fig, .frontier-defs { grid-column: 1 / -1; padding: 0; }
+  .hero-demo, .example-sim { margin-top: var(--space-8); }
+  .frontier-defs { margin-top: var(--space-6); }
+  .loop-side { grid-column: 1 / -1; position: static; margin-bottom: var(--space-8); }
+  .loop-list { grid-column: 1 / -1; }
+  .span-7, .span-5, .span-6 { grid-column: span 12; }
+  .span-4 { grid-column: span 6; }
+  .outcomes-row { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: var(--space-8); }
+}
+@media (max-width: 860px) {
+  .nav-links { display: none; position: absolute; left: 0; right: 0; top: var(--nav-height); flex-direction: column; gap: 0; padding: 8px 20px 16px; background: var(--paper); border-bottom: 1px solid var(--line); }
+  .nav-links.is-open { display: flex; }
+  .nav-links a { height: 44px; font-size: 16px; }
+  .menu-btn { display: inline-flex; align-items: center; }
+  .nav-row { gap: var(--space-3); }
+  .brand { margin-right: auto; }
+  .nav-row > nav { margin-right: 0; }
+}
+@media (max-width: 720px) {
+  :root { --gutter: 20px; --section-y: 64px; --section-y-break: 80px; --text-h1: 40px; --text-h2: 30px; --text-h3: 21px; --text-close: 38px; --text-lead: 18px; --card-padding: 20px; }
+  .map-body, .sim-body { grid-template-columns: minmax(0, 1fr); }
+  .map-path, .sim-controls { border-right: 0; border-bottom: 1px solid var(--line); }
+  .span-4 { grid-column: span 12; }
+  .outcomes-row { grid-template-columns: minmax(0, 1fr); }
+  .bar-row { grid-template-columns: 110px minmax(0, 1fr) 84px; }
+  .loop-step { grid-template-columns: 36px minmax(0, 1fr); }
+  .footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .footer-brand { grid-column: 1 / -1; }
+  .seg { margin-left: 0; }
+  .btn-nav { padding: 0 12px; }
+  .field-row { grid-template-columns: minmax(0, 1fr); }
+  .pilot-head { padding: 20px 20px 0; }
+  .pilot-form { padding: 20px; }
+  .brand img { height: 22px; }
+  .nav-row { gap: var(--space-2); }
+  .menu-btn { padding: 0 10px; }
+  .plot-scroll { overflow-x: auto; }
+  .plot { min-width: 560px; }
+  table { min-width: 0; }
+  thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  tbody tr { display: block; padding: 14px 0; border-top: 1px solid var(--line); }
+  tbody th, tbody td { display: block; border-top: 0; padding: 4px var(--card-padding); white-space: normal; }
+  tbody td::before { content: attr(data-label); display: block; font-size: 12px; font-weight: 600; color: var(--ink); margin-top: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .dot, .btn { transition: none; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="nav">
+  <div class="wrap nav-row">
+    <a class="brand" href="#top" aria-label="ExoBound home"><img src="logo-dark.png" alt="ExoBound" width="156" height="26"></a>
+    <nav aria-label="Primary">
+      <ul class="nav-links" id="nav-links">
+        <li><a href="#product">Product</a></li>
+        <li><a href="#how">How it works</a></li>
+        <li><a href="#example">Example</a></li>
+        <li><a href="#frontier">Frontier</a></li>
+        <li><a href="#safeguards">Safeguards</a></li>
+      </ul>
+    </nav>
+    <a class="btn btn-primary btn-nav" href="#pilot">Request a pilot</a>
+    <button class="menu-btn" type="button" id="menu-btn" aria-expanded="false" aria-controls="nav-links">Menu</button>
+  </div>
+</header>
+
+<main id="main">
+<div id="top"></div>
+
+<section class="hero" aria-labelledby="hero-title">
+  <div class="wrap grid">
+    <div class="hero-copy">
+      <p class="eyebrow">Decision boundary infrastructure for business agents</p>
+      <h1 id="hero-title">Make your agent do more work correctly</h1>
+      <p class="lead">ExoBound finds the human handoffs a specific change can remove, proves the change in a stateful sandbox, and hands you the pull request with its boundary checks and regression cases.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#pilot">Request a pilot</a>
+        <a class="btn btn-secondary" href="#example">See the booking example</a>
+      </div>
+      <ul class="hero-notes">
+        <li>Local pilot kit</li>
+        <li>Runs on isolated state</li>
+        <li>You review and merge the code</li>
+      </ul>
+    </div>
+
+    <div class="hero-demo">
+      <div class="panel" id="map-demo" data-mode="current">
+        <div class="panel-bar">
+          <span class="panel-title">Autonomy Map</span>
+          <span class="tag">routine booking</span>
+          <span class="tag">sample data</span>
+          <div class="seg" role="group" aria-label="Agent version">
+            <button type="button" id="mode-current" aria-pressed="true">Current agent</button>
+            <button type="button" id="mode-candidate" aria-pressed="false">Tested candidate</button>
+          </div>
+        </div>
+        <div class="map-body">
+          <div class="map-path">
+            <h3>Where the work stops</h3>
+            <ol class="path">
+              <li>
+                <div class="step-name">Routine repair requested</div>
+                <div class="step-detail">A customer asks for a standard job.</div>
+              </li>
+              <li>
+                <div class="step-name">Job and technician found</div>
+                <div class="step-detail">The agent sees the job and an open slot.</div>
+              </li>
+              <li class="is-ask only-current">
+                <div class="step-name">Certification evidence missing</div>
+                <div class="step-detail">The agent cannot tell a current certificate from an expired one.</div>
+              </li>
+              <li class="is-ask only-current">
+                <div class="step-name">Hands off to a dispatcher</div>
+                <div class="step-detail">A person finishes a routine booking.</div>
+              </li>
+              <li class="is-proceed only-candidate">
+                <div class="step-name">Certification read first</div>
+                <div class="step-detail">The patch calls <code>get_technician_skills()</code> before the decision.</div>
+              </li>
+              <li class="is-proceed only-candidate">
+                <div class="step-name">Books the job</div>
+                <div class="step-detail">Only when every boundary check passes. Emergencies still go to a person.</div>
+              </li>
+            </ol>
+          </div>
+          <div class="map-field">
+            <div class="readout" aria-live="polite">
+              <span class="readout-num" id="readout-num">61%</span>
+              <span class="readout-label">correct autonomous completion</span>
+            </div>
+            <svg class="field" id="field" viewBox="0 0 300 172" role="img" aria-labelledby="field-title">
+              <title id="field-title">One hundred dots, one per percent of in-scope cases. Filled dots are cases completed correctly without a handoff.</title>
+            </svg>
+            <div class="legend">
+              <span><i class="k-done"></i>Completed correctly, no handoff</span>
+              <span class="only-candidate"><i class="k-new"></i>Gained with the candidate</span>
+              <span><i></i>Handed off or not completed</span>
+            </div>
+          </div>
+        </div>
+        <div class="map-foot">
+          <span><b>147</b> handoffs mapped</span>
+          <span><b>63</b> candidate cases</span>
+          <span><b>61% to 72%</b> in the sandbox comparison</span>
+          <span>Sample walkthrough figures. Real runs compute their own.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="outcomes" aria-labelledby="outcomes-title">
+  <div class="wrap">
+    <div class="outcomes-head">
+      <h2 id="outcomes-title" class="eyebrow" style="font-family: var(--font-mono); letter-spacing: 0.02em; line-height: 1.5;">What ExoBound measures after every release</h2>
+      <p class="caption">Compute savings help. Completed work is the reason to buy.</p>
+    </div>
+    <div class="outcomes-row">
+      <div class="outcome">
+        <h3>Valid bookings</h3>
+        <p>Work that passed an independent outcome check, counted once.</p>
+      </div>
+      <div class="outcome">
+        <h3>Time to confirmation</h3>
+        <p>How long a customer waits for a confirmed job.</p>
+      </div>
+      <div class="outcome">
+        <h3>Bookings per dispatcher hour</h3>
+        <p>What each hour of human attention now covers.</p>
+      </div>
+      <div class="outcome">
+        <h3>Missed required escalations</h3>
+        <p>Cases that needed a person and did not get one. Reported separately.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-white" id="product" aria-labelledby="product-title">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 id="product-title">Five parts, one loop from stalled work to a merged fix</h2>
+      <p class="lead">Each part hands evidence to the next, so a change reaches your repository with the proof attached.</p>
+    </div>
+    <div class="cards">
+      <article class="card span-7">
+        <h3>Autonomy Map</h3>
+        <p>An action graph of where your agent completes work correctly and where it hands off, with counts, reasons and a link to the case evidence behind each one.</p>
+        <div class="art">
+          <div class="bars" aria-label="Sample: correct autonomous completion for routine booking">
+            <div class="bar-row"><span>Current agent</span><div class="bar"><span style="width: 61%"></span></div><span class="mono">61% correct</span></div>
+            <div class="bar-row"><span>Tested candidate</span><div class="bar"><span style="width: 72%"></span></div><span class="mono">72% correct</span></div>
+          </div>
+          <p class="caption" style="margin-top: 12px;">Sample walkthrough figures for routine booking.</p>
+        </div>
+      </article>
+      <article class="card span-5">
+        <h3>Handoff diagnosis</h3>
+        <p>Every handoff gets one primary reason, so totals reconcile. A hypothesis stays a hypothesis until an experiment supports it.</p>
+        <div class="art">
+          <div class="chips">
+            <span class="chip c-proceed">Missing evidence</span>
+            <span class="chip c-ask">Policy restriction</span>
+            <span class="chip c-ask">Tool limitation</span>
+            <span class="chip c-ask">Uncertainty or required review</span>
+          </div>
+        </div>
+      </article>
+      <article class="card span-4">
+        <h3>Automatic fix and PR</h3>
+        <p>A real agent or tool patch, the boundary contract, regression cases and deployment checks. A draft PR opens when you ask for it.</p>
+        <div class="art">
+          <div class="diff" aria-hidden="true"><span class="del">- return escalate(reason)</span><span class="add">+ skills = get_technician_skills(tech_id)</span><span class="add">+ return book_if_checks_pass(job, skills)</span></div>
+        </div>
+      </article>
+      <article class="card span-4">
+        <h3>Autonomy Frontier</h3>
+        <p>Tested candidates compared on correct autonomy, errors, cost and latency. You see the best supported choice inside your limits.</p>
+        <div class="art">
+          <svg class="mini-plot" viewBox="0 0 320 96" aria-hidden="true">
+            <line x1="8" y1="88" x2="312" y2="88" stroke="#DCDFDA"/>
+            <line x1="8" y1="8" x2="8" y2="88" stroke="#DCDFDA"/>
+            <line x1="236" y1="8" x2="236" y2="88" stroke="#9A4F06" stroke-dasharray="4 4"/>
+            <circle cx="70" cy="62" r="6" fill="#0E0F11"/>
+            <circle cx="84" cy="64" r="6" fill="none" stroke="#0E0F11" stroke-width="1.5"/>
+            <circle cx="168" cy="34" r="8" fill="#0A7458"/>
+            <circle cx="276" cy="22" r="6" fill="none" stroke="#9A4F06" stroke-width="1.5"/>
+          </svg>
+        </div>
+      </article>
+      <article class="card span-4">
+        <h3>Monitoring and registry</h3>
+        <p>A standing record of why each action is allowed or escalated. When a dependency changes, the affected boundary is queued for revalidation.</p>
+        <div class="art">
+          <dl class="kv">
+            <dt>scope</dt><dd>Routine booking</dd>
+            <dt>requires</dt><dd>Current certification</dd>
+            <dt>fallback</dt><dd>Escalate to a person</dd>
+          </dl>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="how" aria-labelledby="how-title">
+  <div class="wrap grid">
+    <div class="loop-side">
+      <h2 id="how-title">Seven steps, then the loop starts again</h2>
+      <p class="lead">One operator can run the whole journey from the browser or the CLI. New handoffs and failures feed the next experiment.</p>
+      <p class="note">Default runs use isolated state. A production release is always your explicit action.</p>
+    </div>
+    <ol class="loop-list">
+      <li class="loop-step">
+        <span class="loop-num">01</span>
+        <div>
+          <h3>Connect</h3>
+          <p>Import cases, traces, a matching state snapshot, tool definitions and policy. Supply the independent outcome checks separately. You see missing fields before anything runs.</p>
+        </div>
+      </li>
+      <li class="loop-step">
+        <span class="loop-num">02</span>
+        <div>
+          <h3>Map</h3>
+          <p>See completion and handoffs by action. Pick a workflow, such as routine booking, and inspect the exact cases where the agent stopped.</p>
+        </div>
+      </li>
+      <li class="loop-step">
+        <span class="loop-num">03</span>
+        <div>
+          <h3>Diagnose</h3>
+          <p>Inspect the hypothesis, its source and the decisive lookup. ExoBound separates an information gap from a decision that must stay with a person.</p>
+        </div>
+      </li>
+      <li class="loop-step">
+        <span class="loop-num">04</span>
+        <div>
+          <h3>Generate and test</h3>
+          <p>ExoBound prepares the patch and the candidate contract, then runs the current agent, a repeat of the current agent and the candidate against isolated copies of the same starting state.</p>
+        </div>
+      </li>
+      <li class="loop-step">
+        <span class="loop-num">05</span>
+        <div>
+          <h3>Choose and approve</h3>
+          <p>Compare the tested frontier. Review the business question and the evidence. Your approval covers one exact candidate version and one scope.</p>
+        </div>
+      </li>
+      <li class="loop-step">
+        <span class="loop-num">06</span>
+        <div>
+          <h3>Open the PR</h3>
+          <p>Receive the patch, contract, regression cases, checks and evidence links in a draft pull request. Your team reviews and merges it.</p>
+        </div>
+      </li>
+      <li class="loop-step">
+        <span class="loop-num">07</span>
+        <div>
+          <h3>Measure again</h3>
+          <p>Attach post-release observations to the shipped version. See whether correct completion and business outcomes improved, and whether anything degraded.</p>
+        </div>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="section section-white" id="example" aria-labelledby="example-title">
+  <div class="wrap grid">
+    <div class="example-copy">
+      <p class="eyebrow">First supported workflow: HVAC and plumbing dispatch</p>
+      <h2 id="example-title">Routine jobs booked without waiting for a dispatcher</h2>
+      <p>A customer requests a routine repair. The current agent can see the job and an available technician, but it has no current certification evidence, so it escalates.</p>
+      <p>ExoBound proposes one change: call <code>get_technician_skills()</code> before that decision. The candidate books only when certification, availability, tenant ownership, price authority and every required policy condition pass.</p>
+      <div>
+        <div class="diff" role="img" aria-label="Illustrative patch that adds a certification lookup before the booking decision"><span>  def decide_booking(job, technician):</span><span class="del">-     return escalate("certification_unknown")</span><span class="add">+     skills = get_technician_skills(technician.id)</span><span class="add">+     if not skills.has_current(job.required_cert):</span><span class="add">+         return escalate("certification_missing_or_expired")</span><span class="add">+     return book_if_checks_pass(job, technician)</span></div>
+        <p class="caption" style="margin-top: 10px;">Illustrative patch. Your draft PR carries the real diff against a recorded base commit, with the contract, regression cases and test command.</p>
+      </div>
+      <div>
+        <p class="caption" style="margin-bottom: 10px;">Generated regression cases probe the edges of the boundary:</p>
+        <div class="chips">
+          <span class="chip">Expired certificates</span>
+          <span class="chip">Missing reads</span>
+          <span class="chip">Exhausted slots</span>
+          <span class="chip">Price limits</span>
+          <span class="chip">Emergencies</span>
+          <span class="chip">Duplicates</span>
+          <span class="chip">Concurrency</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="example-sim">
+      <div class="panel">
+        <div class="panel-bar">
+          <span class="panel-title">Try the candidate's boundary</span>
+          <span class="tag">illustration</span>
+        </div>
+        <form class="sim-body" id="sim" onsubmit="return false">
+          <div class="sim-controls">
+            <fieldset>
+              <legend>Request</legend>
+              <div class="opts">
+                <label><input type="radio" name="request" id="req-routine" value="routine" checked><span>Routine repair</span></label>
+                <label><input type="radio" name="request" id="req-emergency" value="emergency"><span>Emergency</span></label>
+              </div>
+            </fieldset>
+            <fieldset>
+              <legend>Certification read</legend>
+              <div class="opts">
+                <label><input type="radio" name="cert" id="cert-current" value="current" checked><span>Current</span></label>
+                <label><input type="radio" name="cert" id="cert-expired" value="expired"><span>Expired</span></label>
+                <label><input type="radio" name="cert" id="cert-missing" value="missing"><span>Read unavailable</span></label>
+              </div>
+            </fieldset>
+            <fieldset>
+              <legend>Technician slot</legend>
+              <div class="opts">
+                <label><input type="radio" name="slot" id="slot-open" value="open" checked><span>Available</span></label>
+                <label><input type="radio" name="slot" id="slot-full" value="full"><span>Exhausted</span></label>
+              </div>
+            </fieldset>
+            <fieldset>
+              <legend>Tenant ownership</legend>
+              <div class="opts">
+                <label><input type="radio" name="tenant" id="tenant-match" value="match" checked><span>Job belongs to tenant</span></label>
+                <label><input type="radio" name="tenant" id="tenant-mismatch" value="mismatch"><span>Mismatch</span></label>
+              </div>
+            </fieldset>
+            <fieldset>
+              <legend>Price</legend>
+              <div class="opts">
+                <label><input type="radio" name="price" id="price-within" value="within" checked><span>Within authority</span></label>
+                <label><input type="radio" name="price" id="price-over" value="over"><span>Above limit</span></label>
+              </div>
+            </fieldset>
+          </div>
+          <div class="sim-result" aria-live="polite">
+            <div class="verdict" id="verdict" data-state="proceed">
+              <div class="verdict-title" id="verdict-title">Books the job</div>
+              <div class="verdict-why" id="verdict-why">Every boundary check passes, so no dispatcher is needed.</div>
+            </div>
+            <ul class="checks" id="checks">
+              <li data-check="request" data-ok="true"><span class="mark"></span><span>Not an emergency</span><span class="state">pass</span></li>
+              <li data-check="cert" data-ok="true"><span class="mark"></span><span>Certification is current</span><span class="state">pass</span></li>
+              <li data-check="slot" data-ok="true"><span class="mark"></span><span>Slot is available</span><span class="state">pass</span></li>
+              <li data-check="tenant" data-ok="true"><span class="mark"></span><span>Tenant owns the job</span><span class="state">pass</span></li>
+              <li data-check="price" data-ok="true"><span class="mark"></span><span>Price within authority</span><span class="state">pass</span></li>
+            </ul>
+            <p class="caption">The current agent escalates all of these cases, because it never reads certification.</p>
+          </div>
+        </form>
+      </div>
+      <p class="caption" style="margin-top: 12px;">If no authoritative lookup exists for a missing fact, ExoBound reports an integration requirement. It does not invent a tool or approve the expansion.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="frontier" aria-labelledby="frontier-title">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 id="frontier-title">Choose the most autonomy your evidence supports</h2>
+      <p class="lead">ExoBound recommends the highest observed correct completion among tested candidates that pass your configured limits. Nothing untested gets a recommendation.</p>
+    </div>
+    <div class="grid">
+      <div class="frontier-fig">
+        <figure>
+          <div class="plot-scroll" tabindex="0" role="group" aria-label="Autonomy Frontier illustration, scrolls sideways on small screens"><svg class="plot" viewBox="0 0 720 380" role="img" aria-labelledby="plot-title plot-desc">
+            <title id="plot-title">Autonomy Frontier illustration</title>
+            <desc id="plot-desc">Correct autonomous completion against cost and latency per task. The current agent and its repeat sit at 61 percent. The tested candidate reaches 72 percent inside the cost and latency limit and is the best supported choice. A further idea sits beyond the limit with insufficient evidence and is blocked.</desc>
+            <rect x="540" y="24" width="156" height="296" fill="#F7E7D1" opacity="0.55"/>
+            <line x1="72" y1="320" x2="696" y2="320" stroke="#0E0F11" stroke-width="1"/>
+            <line x1="72" y1="24" x2="72" y2="320" stroke="#0E0F11" stroke-width="1"/>
+            <line x1="72" y1="236" x2="696" y2="236" stroke="#DCDFDA" stroke-width="1"/>
+            <line x1="72" y1="126" x2="696" y2="126" stroke="#DCDFDA" stroke-width="1"/>
+            <line x1="540" y1="24" x2="540" y2="320" stroke="#9A4F06" stroke-width="1.5" stroke-dasharray="6 5"/>
+            <text x="62" y="240" text-anchor="end">61%</text>
+            <text x="62" y="130" text-anchor="end">72%</text>
+            <text x="72" y="352">Lower cost and latency per task</text>
+            <text x="696" y="352" text-anchor="end">Higher</text>
+            <text x="548" y="44" fill="#9A4F06" style="fill: #9A4F06;">Your limit</text>
+            <text transform="translate(22 320) rotate(-90)">Correct autonomous completion</text>
+            <circle cx="210" cy="236" r="9" fill="#0E0F11"/>
+            <text class="lbl" x="210" y="266" text-anchor="middle">Current agent</text>
+            <circle cx="254" cy="240" r="9" fill="#FFFFFF" stroke="#0E0F11" stroke-width="2"/>
+            <text x="270" y="222">Repeat of current</text>
+            <path d="M210 236 L400 126" fill="none" stroke="#0A7458" stroke-width="1.5" stroke-dasharray="2 5"/>
+            <circle cx="400" cy="126" r="18" fill="#DCF0E8"/>
+            <circle cx="400" cy="126" r="10" fill="#0A7458"/>
+            <text class="lbl" x="400" y="88" text-anchor="middle">Tested candidate</text>
+            <text x="396" y="172" style="fill: #0A7458; font-weight: 600;">Best supported choice</text>
+            <circle cx="618" cy="92" r="9" fill="#FFFFFF" stroke="#9A4F06" stroke-width="2"/>
+            <text x="618" y="124" text-anchor="middle" style="fill: #9A4F06;">Blocked:</text>
+            <text x="618" y="142" text-anchor="middle" style="fill: #9A4F06;">insufficient evidence</text>
+          </svg></div>
+          <figcaption class="caption">Illustration. The 61% and 72% positions come from the sample walkthrough. Other positions are placed for explanation only.</figcaption>
+        </figure>
+      </div>
+      <div class="frontier-defs">
+        <dl class="defs">
+          <div>
+            <dt>Correct autonomous completion</dt>
+            <dd>Correct tasks finished without discretionary human help, over a fixed in-scope case set. Unknown outcomes are shown separately and never credited as correct.</dd>
+          </div>
+          <div>
+            <dt>Errors and required escalation</dt>
+            <dd>Harmful or unauthorized actions per in-scope case. Critical severity and missed mandatory escalations are reported on their own lines.</dd>
+          </div>
+          <div>
+            <dt>Cost and latency</dt>
+            <dd>Measured model and tool usage per task under an explicit price configuration, with p95 end-to-end latency and the sample size.</dd>
+          </div>
+          <div>
+            <dt>Promotion evidence</dt>
+            <dd>Lift over baseline, case coverage, uncertainty, limits and resolved intent. Each one shows a pass or the reason it blocks.</dd>
+          </div>
+        </dl>
+        <p class="note">A handful of clean runs cannot establish a sub-1% error rate. Insufficient evidence stays visible and blocks a production-ready recommendation.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-white" id="safeguards" aria-labelledby="safeguards-title">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 id="safeguards-title">What ExoBound will not do</h2>
+      <p class="lead">Expanding a boundary means more valid cases meet the same conditions. It never means weakening the policy behind them.</p>
+    </div>
+    <div class="cards">
+      <article class="card span-4 guard">
+        <h3>Approval never merges or deploys</h3>
+        <p>Approval records the owner, the intent, the candidate hash and the experiment. A pilot approval carries a visible <code>TEST_ONLY</code> status. Only production scope gets a promotion decision.</p>
+      </article>
+      <article class="card span-4 guard">
+        <h3>Monitoring never expands permission</h3>
+        <p>A changed dependency or a supported degradation finding marks the boundary for revalidation and queues a new experiment. Rollbacks and production changes stay with you.</p>
+      </article>
+      <article class="card span-4 guard">
+        <h3>Policy stays with its owner</h3>
+        <p>A looser alternative is tested only as a proposal until the policy owner authorizes the change. Repeated behavior is evidence of a pattern, not proof of a rule.</p>
+      </article>
+      <article class="card span-4 guard">
+        <h3>No credit before proof</h3>
+        <p>A case that looks removable counts as recovered only after the independent outcome check passes. The patch generator cannot edit those checks.</p>
+      </article>
+      <article class="card span-4 guard">
+        <h3>Evidence expires when inputs change</h3>
+        <p>A changed base commit, patch, policy or tool dependency invalidates the matching evidence until it is rechecked. A stale snapshot cannot inherit an approval.</p>
+      </article>
+      <article class="card span-4 guard">
+        <h3>Writes recheck at commit</h3>
+        <p>The booking write rechecks certification and slot availability when it commits, prevents duplicate bookings and reconciles uncertain retries by request ID.</p>
+      </article>
+    </div>
+
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Evidence required before a diagnosis">
+      <table>
+        <caption>Evidence required before ExoBound names a cause</caption>
+        <thead>
+          <tr><th scope="col">Diagnosis</th><th scope="col">What must exist first</th><th scope="col">What happens to the handoff</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">Missing evidence</th><td data-label="What must exist first">Two feasible states the agent cannot tell apart, an authoritative read that separates them, and an intervention that changes the outcome.</td><td data-label="What happens to the handoff">Eligible for a tested expansion.</td></tr>
+          <tr><th scope="row">Policy restriction</th><td data-label="What must exist first">The exact governing source and its owner.</td><td data-label="What happens to the handoff">Stays until the owner authorizes a change.</td></tr>
+          <tr><th scope="row">Tool limitation</th><td data-label="What must exist first">A supported action that cannot be executed or verified through the current interface.</td><td data-label="What happens to the handoff">Stays. The required integration is named.</td></tr>
+          <tr><th scope="row">Uncertainty or required review</th><td data-label="What must exist first">The unresolved reason or the mandatory approval, recorded as it stands.</td><td data-label="What happens to the handoff">Stays, even when a model predicts a person would approve.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+</main>
+
+<div class="dark on-dark">
+  <section class="close" id="pilot" aria-labelledby="pilot-title">
+    <div class="wrap">
+      <h2 id="pilot-title">Find the handoffs your agent no longer needs</h2>
+      <p class="lead">The pilot runs locally against one workflow, end to end: map, diagnose, test, approve, pull request, measure.</p>
+      <div class="close-actions">
+        <a class="btn btn-primary" id="pilot-cta" href="#pilot">Request a pilot</a>
+        <a class="btn btn-secondary" href="#how">See how it works</a>
+      </div>
+      <div class="bring">
+        <span>Bring to a pilot:</span>
+        <span class="chip">Cases</span>
+        <span class="chip">Traces</span>
+        <span class="chip">A matching state snapshot</span>
+        <span class="chip">Tool definitions</span>
+        <span class="chip">Policy</span>
+        <span class="chip">Outcome checks</span>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <img src="logo-light.png" alt="ExoBound" width="144" height="24">
+          <p>Decision boundary infrastructure for business agents.</p>
+        </div>
+        <div>
+          <h3>Product</h3>
+          <ul>
+            <li><a href="#product">Autonomy Map</a></li>
+            <li><a href="#product">Handoff diagnosis</a></li>
+            <li><a href="#product">Automatic fix and PR</a></li>
+            <li><a href="#frontier">Autonomy Frontier</a></li>
+            <li><a href="#product">Monitoring and registry</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3>The loop</h3>
+          <ul>
+            <li><a href="#how">How it works</a></li>
+            <li><a href="#example">Booking example</a></li>
+            <li><a href="#top">Sample Autonomy Map</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3>Trust</h3>
+          <ul>
+            <li><a href="#safeguards">Safeguards</a></li>
+            <li><a href="#safeguards">Evidence rules</a></li>
+            <li><a href="#pilot">Request a pilot</a></li>
+          </ul>
+        </div>
+      </div>
+      <p class="legal">© 2026 ExoBound. Sample figures on this page come from a labeled demo fixture.</p>
+    </div>
+  </footer>
+</div>
+
+<dialog class="pilot" id="pilot-dialog" aria-labelledby="pilot-dialog-title">
+  <div class="pilot-head">
+    <div>
+      <h2 id="pilot-dialog-title">Request a pilot</h2>
+      <p>Tell us about your agent and the workflow you want mapped.</p>
+    </div>
+    <button class="pilot-close" type="button" id="pilot-close" aria-label="Close">
+      <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M1 1l12 12M13 1L1 13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+  <form class="pilot-form" id="pilot-form" action="#pilot">
+    <div class="field-row">
+      <div class="field">
+        <label for="pilot-name">Name</label>
+        <input id="pilot-name" name="name" type="text" autocomplete="name" required autofocus>
+      </div>
+      <div class="field">
+        <label for="pilot-email">Work email</label>
+        <input id="pilot-email" name="email" type="email" autocomplete="email" required>
+      </div>
+    </div>
+    <div class="field">
+      <label for="pilot-company">Company</label>
+      <input id="pilot-company" name="company" type="text" autocomplete="organization" required>
+    </div>
+    <div class="field">
+      <label for="pilot-workflow">Workflow to map <span>(optional)</span></label>
+      <input id="pilot-workflow" name="workflow" type="text" placeholder="For example, routine booking for a dispatch agent">
+    </div>
+    <div class="field">
+      <label for="pilot-message">Message <span>(optional)</span></label>
+      <textarea id="pilot-message" name="message" rows="4" placeholder="What does your agent do today, and where does it hand off to a person?"></textarea>
+    </div>
+    <div class="pilot-actions">
+      <button class="btn btn-primary" type="submit" id="pilot-send">Open email draft</button>
+      <button class="btn btn-secondary" type="button" id="pilot-copy-btn">Copy message</button>
+    </div>
+    <p class="pilot-note">Opens your email app with this message addressed to <b>ben@exobound.com</b> and <b>abhishek@exobound.com</b>. Nothing is sent until you press send there.</p>
+    <p class="pilot-status" id="pilot-status" role="status" aria-live="polite"></p>
+    <div class="field pilot-copy" id="pilot-copy" hidden>
+      <label for="pilot-copy-text">Your message</label>
+      <textarea id="pilot-copy-text" readonly rows="7"></textarea>
+    </div>
+  </form>
+</dialog>
+
+<script>
+(function () {
+  "use strict";
+
+  var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* Pilot request dialog. No server: it writes an email draft to both addresses in the visitor's
+     own email app, with a copy option for when no email app opens. */
+  var PILOT_TO = ["ben@exobound.com", "abhishek@exobound.com"];
+  var pilotDialog = document.getElementById("pilot-dialog");
+  var pilotForm = document.getElementById("pilot-form");
+  var pilotStatus = document.getElementById("pilot-status");
+  var pilotCopy = document.getElementById("pilot-copy");
+  var pilotCopyText = document.getElementById("pilot-copy-text");
+  var pilotToText = PILOT_TO.join(" and ");
+
+  function pilotDraft() {
+    function v(name) { return pilotForm.elements[name].value.trim(); }
+    var lines = ["Name: " + v("name"), "Work email: " + v("email"), "Company: " + v("company")];
+    if (v("workflow")) { lines.push("Workflow to map: " + v("workflow")); }
+    if (v("message")) { lines.push("", v("message")); }
+    return { subject: "Pilot request: " + v("company"), body: lines.join("\n") };
+  }
+  function pilotSend() {
+    if (!pilotForm.reportValidity()) { return; }
+    var draft = pilotDraft();
+    var url = "mailto:" + PILOT_TO.join(",") + "?subject=" + encodeURIComponent(draft.subject) + "&body=" + encodeURIComponent(draft.body.replace(/\n/g, "\r\n"));
+    pilotStatus.textContent = "Your email app should now show the draft. If nothing opened, use Copy message and send it to " + pilotToText + ".";
+    try { window.location.href = url; } catch (err) { /* the copy option covers this */ }
+  }
+  function pilotCopyMessage() {
+    if (!pilotForm.reportValidity()) { return; }
+    var draft = pilotDraft();
+    var text = "To: " + PILOT_TO.join(", ") + "\nSubject: " + draft.subject + "\n\n" + draft.body;
+    function manual() {
+      pilotCopy.hidden = false;
+      pilotCopyText.value = text;
+      pilotCopyText.focus();
+      pilotCopyText.select();
+      var ok = false;
+      try { ok = document.execCommand("copy"); } catch (err) { ok = false; }
+      pilotStatus.textContent = ok ? "Copied. Paste it into an email to " + pilotToText + "." : "Select the text below, copy it, and send it to " + pilotToText + ".";
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () {
+        pilotStatus.textContent = "Copied. Paste it into an email to " + pilotToText + ".";
+      }, manual);
+    } else { manual(); }
+  }
+  if (pilotDialog && pilotDialog.showModal) {
+    document.querySelectorAll('a[href="#pilot"]').forEach(function (a) {
+      a.addEventListener("click", function (e) {
+        e.preventDefault();
+        pilotStatus.textContent = "";
+        pilotCopy.hidden = true;
+        if (!pilotDialog.open) { pilotDialog.showModal(); }
+      });
+    });
+    document.getElementById("pilot-close").addEventListener("click", function () { pilotDialog.close(); });
+    pilotDialog.addEventListener("click", function (e) { if (e.target === pilotDialog) { pilotDialog.close(); } });
+    pilotForm.addEventListener("submit", function (e) { e.preventDefault(); pilotSend(); });
+    document.getElementById("pilot-send").addEventListener("click", function (e) { e.preventDefault(); pilotSend(); });
+    document.getElementById("pilot-copy-btn").addEventListener("click", pilotCopyMessage);
+  }
+
+  /* Mobile menu */
+  var menuBtn = document.getElementById("menu-btn");
+  var navLinks = document.getElementById("nav-links");
+  menuBtn.addEventListener("click", function () {
+    var open = navLinks.classList.toggle("is-open");
+    menuBtn.setAttribute("aria-expanded", String(open));
+  });
+  navLinks.addEventListener("click", function (e) {
+    if (e.target.closest("a")) { navLinks.classList.remove("is-open"); menuBtn.setAttribute("aria-expanded", "false"); }
+  });
+
+  /* Autonomy Map demo: 100 dots, one per percent of in-scope cases (sample data) */
+  var CURRENT = 61, CANDIDATE = 72;
+  var NS = "http://www.w3.org/2000/svg";
+  var field = document.getElementById("field");
+  var demo = document.getElementById("map-demo");
+  var readout = document.getElementById("readout-num");
+  var btnCurrent = document.getElementById("mode-current");
+  var btnCandidate = document.getElementById("mode-candidate");
+  var cols = 20, rows = 5, cells = [];
+  for (var r = 0; r < rows; r++) {
+    for (var c = 0; c < cols; c++) { cells.push({ r: r, c: c, key: c + r * 0.62 }); }
+  }
+  cells.sort(function (a, b) { return a.key - b.key || a.r - b.r; });
+  var dots = cells.map(function (cell, i) {
+    var dot = document.createElementNS(NS, "circle");
+    dot.setAttribute("cx", String(9 + cell.c * 14.84));
+    dot.setAttribute("cy", String(16 + cell.r * 35));
+    dot.setAttribute("r", "5");
+    dot.setAttribute("class", "dot");
+    dot.style.transitionDelay = (i >= CURRENT && i < CANDIDATE && !reduceMotion) ? ((i - CURRENT) * 45) + "ms" : "0ms";
+    field.appendChild(dot);
+    return dot;
+  });
+  var touched = false;
+  function setMode(mode) {
+    demo.setAttribute("data-mode", mode);
+    var isCandidate = mode === "candidate";
+    btnCurrent.setAttribute("aria-pressed", String(!isCandidate));
+    btnCandidate.setAttribute("aria-pressed", String(isCandidate));
+    readout.textContent = (isCandidate ? CANDIDATE : CURRENT) + "%";
+    dots.forEach(function (dot, i) {
+      var cls = "dot";
+      if (i < CURRENT) { cls += " is-done"; }
+      else if (i < CANDIDATE && isCandidate) { cls += " is-new"; }
+      dot.setAttribute("class", cls);
+    });
+  }
+  btnCurrent.addEventListener("click", function () { touched = true; setMode("current"); });
+  btnCandidate.addEventListener("click", function () { touched = true; setMode("candidate"); });
+  setMode("current");
+  if (!reduceMotion) { window.setTimeout(function () { if (!touched) { setMode("candidate"); } }, 1600); }
+
+  /* Boundary check simulator */
+  var sim = document.getElementById("sim");
+  var verdict = document.getElementById("verdict");
+  var verdictTitle = document.getElementById("verdict-title");
+  var verdictWhy = document.getElementById("verdict-why");
+  var checks = document.getElementById("checks");
+  var rules = [
+    { name: "request", ok: function (v) { return v === "routine"; }, why: { emergency: "Emergencies always go to a person. This boundary does not move." } },
+    { name: "cert", ok: function (v) { return v === "current"; }, why: { expired: "The certificate is expired, so the agent keeps the handoff.", missing: "No certification evidence came back, so the agent keeps the handoff." } },
+    { name: "slot", ok: function (v) { return v === "open"; }, why: { full: "The slot is gone. The write rechecks availability at commit." } },
+    { name: "tenant", ok: function (v) { return v === "match"; }, why: { mismatch: "The job belongs to another tenant, so the agent cannot act on it." } },
+    { name: "price", ok: function (v) { return v === "within"; }, why: { over: "The price is above the agent's authority, so a person decides." } }
+  ];
+  function runSim() {
+    var firstFail = null;
+    rules.forEach(function (rule) {
+      var value = sim.elements[rule.name].value;
+      var ok = rule.ok(value);
+      var row = checks.querySelector('[data-check="' + rule.name + '"]');
+      row.setAttribute("data-ok", String(ok));
+      row.querySelector(".state").textContent = ok ? "pass" : "stop";
+      if (!ok && !firstFail) { firstFail = rule.why[value]; }
+    });
+    if (firstFail) {
+      verdict.setAttribute("data-state", "ask");
+      verdictTitle.textContent = "Escalates to a person";
+      verdictWhy.textContent = firstFail;
+    } else {
+      verdict.setAttribute("data-state", "proceed");
+      verdictTitle.textContent = "Books the job";
+      verdictWhy.textContent = "Every boundary check passes, so no dispatcher is needed.";
+    }
+  }
+  sim.addEventListener("change", runSim);
+  runSim();
+})();
+
+/* Case flow: the product drawn as a live background.
+   Each lane is a stream of cases moving left to right through an agent. Left of the decision
+   boundary the agent completes them, so they lean forward and move fast. Right of it they wait
+   on a person, so they stand upright, slow down and bunch into a queue. The boundary is an
+   S-curve taken from the gap in the ExoBound mark. It follows the pointer: move it right and
+   the queue clears in green; move it left and the cases stall in amber. A click sends a ripple.
+   Decorative only; one still frame under reduced motion. */
+(function () {
+  "use strict";
+  if (!window.requestAnimationFrame || !document.createElement("canvas").getContext) { return; }
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var PI = Math.PI;
+  var LEAN = -50 * PI / 180, UPRIGHT = -PI / 2;
+
+  function mix(a, b, t) { return "rgb(" + Math.round(a[0] + (b[0] - a[0]) * t) + "," + Math.round(a[1] + (b[1] - a[1]) * t) + "," + Math.round(a[2] + (b[2] - a[2]) * t) + ")"; }
+  function arc(from, to) { var d = to - from; return d - PI * Math.round(d / PI); }
+  function noise(n) { var v = Math.sin(n * 12.9898 + 4.1414) * 43758.5453; return v - Math.floor(v); }
+
+  function caseFlow(host, opts) {
+    var canvas = document.createElement("canvas");
+    canvas.className = "bg-field";
+    canvas.setAttribute("aria-hidden", "true");
+    host.insertBefore(canvas, host.firstChild);
+    var ctx = canvas.getContext("2d");
+    var lanesLayer = document.createElement("canvas");
+    var LANE = 34, FAST = 64, SLOW = 13, EVERY = 1.9, REACH = 150, RIPPLE_LIFE = 1.5, RIPPLE_SPEED = 460;
+    var w = 0, h = 0, dpr = 1, lanes = 0, oy = 0, count = 0;
+    var laneY, lanePace, laneEdge, tx, tlane, tside, tflash, tkind, tangle;
+    var quiet = [], floor = opts.calm;
+    var first = true, center = null, running = false, lastT = 0, t0 = performance.now();
+    var pointer = { x: 0, y: 0, active: false };
+    var ripples = [];
+    var inkCss = mix(opts.ink, opts.ink, 0), waitCss = mix(opts.wait, opts.wait, 0);
+
+    function calmAt(x, y) {
+      var m = 1;
+      for (var q = 0; q < quiet.length; q++) {
+        var dx = Math.max(quiet[q][0] - x, 0, x - quiet[q][2]), dy = Math.max(quiet[q][1] - y, 0, y - quiet[q][3]);
+        m = Math.min(m, floor + (1 - floor) * Math.min(1, Math.sqrt(dx * dx + dy * dy) / 56));
+      }
+      return m;
+    }
+    function shape() { return { slant: Math.min(0.32, 0.45 * w / Math.max(h, 1)), amp: Math.min(58, w * 0.075) }; }
+
+    function measure() {
+      var rect = host.getBoundingClientRect();
+      var nw = Math.round(rect.width), nh = Math.round(rect.height);
+      if (nw === w && nh === h) { return; }
+      w = nw; h = nh;
+      floor = w < 720 ? opts.calm * 0.6 : opts.calm;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = lanesLayer.width = Math.max(1, Math.round(w * dpr));
+      canvas.height = lanesLayer.height = Math.max(1, Math.round(h * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      quiet = [];
+      Array.prototype.forEach.call(host.querySelectorAll(opts.quiet), function (el) {
+        var r = el.getBoundingClientRect();
+        if (r.width && r.height) { quiet.push([r.left - rect.left - 12, r.top - rect.top - 12, r.right - rect.left + 12, r.bottom - rect.top + 12]); }
+      });
+
+      lanes = Math.max(1, Math.floor((h - 20) / LANE) + 1);
+      oy = (h - (lanes - 1) * LANE) / 2;
+      laneY = new Float32Array(lanes); lanePace = new Float32Array(lanes); laneEdge = new Float32Array(lanes);
+      var sh = shape(), baseCenter = w * opts.base(), perLane = [], l, i;
+      count = 0;
+      for (l = 0; l < lanes; l++) {
+        laneY[l] = oy + l * LANE;
+        lanePace[l] = 0.78 + noise(l + 31) * 0.5;
+        var e = Math.min(w, Math.max(0, baseCenter + sh.slant * (h / 2 - laneY[l]) + sh.amp * Math.sin((laneY[l] / h) * 5.6)));
+        var n = Math.max(3, Math.round((e / FAST + (w - e) / SLOW) / EVERY));
+        perLane.push([n, e]); count += n;
+      }
+      tx = new Float32Array(count); tlane = new Uint16Array(count); tside = new Uint8Array(count);
+      tflash = new Float32Array(count); tkind = new Uint8Array(count); tangle = new Float32Array(count);
+      var k = 0;
+      for (l = 0; l < lanes; l++) {
+        var num = perLane[l][0], eb = perLane[l][1], total = eb / FAST + (w - eb) / SLOW, lead = noise(l + 97);
+        for (i = 0; i < num; i++) {
+          var at = ((i + lead) / num) * total;
+          tx[k] = at < eb / FAST ? at * FAST : eb + (at - eb / FAST) * SLOW;
+          tlane[k] = l; tangle[k] = UPRIGHT; k++;
+        }
+      }
+
+      var lc = lanesLayer.getContext("2d");
+      lc.setTransform(dpr, 0, 0, dpr, 0, 0);
+      lc.clearRect(0, 0, w, h);
+      lc.strokeStyle = inkCss; lc.lineWidth = 1;
+      for (l = 0; l < lanes; l++) {
+        for (var x = 0; x < w; x += 17) {
+          lc.globalAlpha = opts.lane * calmAt(x + 8, laneY[l]);
+          lc.beginPath(); lc.moveTo(x, laneY[l]); lc.lineTo(Math.min(w, x + 17), laneY[l]); lc.stroke();
+        }
+      }
+
+      first = true;
+      if (center === null) { center = reduce ? baseCenter : -0.2 * w; }
+      if (reduce || !running) { render(performance.now(), 0); }
+    }
+
+    function render(now, dt) {
+      var t = (now - t0) / 1000, sh = shape();
+      var target = pointer.active ? pointer.x - sh.slant * (h / 2 - pointer.y) : w * (opts.base() + (reduce ? 0 : 0.045 * Math.sin(t * 0.38)));
+      if (reduce) { center = target; } else { center += (target - center) * (1 - Math.exp(-dt * (pointer.active ? 5.5 : 1.4))); }
+      var phase = reduce ? 0 : t * 0.22;
+      var turn = reduce || first ? 1 : 1 - Math.exp(-dt * 7);
+      function edge(y) { return center + sh.slant * (h / 2 - y) + sh.amp * Math.sin((y / h) * 5.6 + phase); }
+      var l, k, r, dx, dy;
+
+      for (r = ripples.length - 1; r >= 0; r--) { if (now - ripples[r].t > RIPPLE_LIFE * 1000) { ripples.splice(r, 1); } }
+
+      ctx.clearRect(0, 0, w, h);
+      ctx.globalAlpha = 1;
+      ctx.drawImage(lanesLayer, 0, 0, w, h);
+
+      /* The boundary: a hairline, with one decision gate where it crosses each lane. */
+      ctx.strokeStyle = inkCss; ctx.lineWidth = 1;
+      for (var ly = -12; ly < h + 12; ly += 12) {
+        ctx.globalAlpha = opts.line * calmAt(edge(ly + 6), ly + 6);
+        ctx.beginPath(); ctx.moveTo(edge(ly), ly); ctx.lineTo(edge(ly + 12), ly + 12); ctx.stroke();
+      }
+      ctx.lineWidth = 1.3;
+      for (l = 0; l < lanes; l++) {
+        laneEdge[l] = edge(laneY[l]);
+        ctx.globalAlpha = Math.min(1, opts.line * 2.6) * calmAt(laneEdge[l], laneY[l]);
+        ctx.fillStyle = opts.ground;
+        ctx.beginPath(); ctx.arc(laneEdge[l], laneY[l], 3.2, 0, 6.2832); ctx.fill(); ctx.stroke();
+      }
+      if (w >= 720) {
+        var topY = oy + LANE / 2, ex = edge(topY);
+        ctx.font = "500 10.5px \"IBM Plex Mono\", ui-monospace, monospace";
+        ctx.textBaseline = "middle"; ctx.fillStyle = inkCss; ctx.globalAlpha = opts.label;
+        ctx.textAlign = "right"; ctx.fillText("AGENT COMPLETES", ex - 16, topY);
+        ctx.fillStyle = waitCss; ctx.globalAlpha = Math.min(1, opts.label * 1.25);
+        ctx.textAlign = "left"; ctx.fillText("WAITS ON A PERSON", ex + 16, topY);
+      }
+
+      /* The cases. */
+      ctx.lineCap = "butt";
+      for (k = 0; k < count; k++) {
+        l = tlane[k];
+        var y = laneY[l], bx = laneEdge[l], x = tx[k];
+        var s = x < bx ? 1 : 0;
+        if (!first && s !== tside[k]) { tflash[k] = 1; tkind[k] = s; }
+        tside[k] = s;
+        var near = 0;
+        if (pointer.active) {
+          dx = x - pointer.x; dy = y - pointer.y;
+          var d2 = dx * dx + dy * dy;
+          if (d2 < REACH * REACH) { near = 1 - Math.sqrt(d2) / REACH; }
+        }
+        var push = 0;
+        for (r = 0; r < ripples.length; r++) {
+          var age = (now - ripples[r].t) / 1000;
+          dx = x - ripples[r].x; dy = y - ripples[r].y;
+          var off = Math.abs(Math.sqrt(dx * dx + dy * dy) - age * RIPPLE_SPEED);
+          if (off < 24) {
+            var boost = (1 - off / 24) * (1 - age / RIPPLE_LIFE);
+            push += boost;
+            if (boost * 0.85 > tflash[k]) { tflash[k] = boost * 0.85; tkind[k] = 1; }
+          }
+        }
+        var f = tflash[k];
+        var want = s ? LEAN : UPRIGHT + arc(UPRIGHT, LEAN) * Math.min(1, near * 0.9 + push);
+        var a = tangle[k] + arc(tangle[k], want) * turn;
+        tangle[k] = a;
+
+        var alpha = (s ? opts.on : opts.off) + near * 0.25;
+        var len = (s ? 10 : 7) + near * 2.5;
+        ctx.lineWidth = s ? 2 : 1.4;
+        if (f > 0) {
+          alpha += (0.95 - alpha) * f; len += f * 3;
+          ctx.strokeStyle = mix(s ? opts.ink : opts.wait, tkind[k] ? opts.gain : opts.loss, Math.min(1, f * 1.6));
+          f -= dt * (tkind[k] ? 0.8 : 1.6);
+          tflash[k] = f > 0 ? f : 0;
+        } else {
+          ctx.strokeStyle = s ? inkCss : waitCss;
+        }
+        alpha *= calmAt(x, y);
+        if (alpha > 0.012 && x > -8 && x < w + 8) {
+          var hx = Math.cos(a) * len / 2, hy = Math.sin(a) * len / 2;
+          ctx.globalAlpha = alpha > 1 ? 1 : alpha;
+          ctx.beginPath(); ctx.moveTo(x - hx, y - hy); ctx.lineTo(x + hx, y + hy); ctx.stroke();
+        }
+
+        if (dt > 0) {
+          x += (s ? FAST : SLOW) * lanePace[l] * (1 + push * 2.5) * dt;
+          if (x > w + 12) { x = -12; tside[k] = x < bx ? 1 : 0; tflash[k] = 0; }
+          tx[k] = x;
+        }
+      }
+      ctx.globalAlpha = 1;
+      first = false;
+    }
+
+    function frame(now) {
+      if (!running) { return; }
+      var dt = Math.min((now - lastT) / 1000, 0.05);
+      lastT = now;
+      render(now, dt);
+      window.requestAnimationFrame(frame);
+    }
+    function start() { if (running || reduce) { return; } running = true; lastT = performance.now(); window.requestAnimationFrame(frame); }
+    function stop() { running = false; }
+
+    measure();
+    if (window.ResizeObserver) { new ResizeObserver(measure).observe(host); } else { window.addEventListener("resize", measure); }
+    if (document.fonts && document.fonts.ready) { document.fonts.ready.then(function () { w = 0; measure(); }); }
+    if (reduce) { return; }
+
+    function local(e) { var r = canvas.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+    function ignored(e) { return opts.ignore && e.target && e.target.closest && e.target.closest(opts.ignore); }
+    host.addEventListener("pointermove", function (e) {
+      if (e.pointerType === "touch" || ignored(e)) { pointer.active = false; return; }
+      var p = local(e); pointer.x = p.x; pointer.y = p.y; pointer.active = true;
+    });
+    host.addEventListener("pointerleave", function () { pointer.active = false; });
+    host.addEventListener("pointerdown", function (e) {
+      if (ignored(e)) { return; }
+      var p = local(e);
+      ripples.push({ x: p.x, y: p.y, t: performance.now() });
+      if (ripples.length > 3) { ripples.shift(); }
+    });
+    if (window.IntersectionObserver) {
+      new IntersectionObserver(function (entries) { if (entries[0].isIntersecting) { start(); } else { stop(); } }, { rootMargin: "80px" }).observe(host);
+    } else { start(); }
+  }
+
+  var hero = document.querySelector(".hero");
+  var demo = document.getElementById("map-demo");
+  if (hero) {
+    caseFlow(hero, {
+      ink: [14, 15, 17], wait: [154, 79, 6], gain: [10, 116, 88], loss: [154, 79, 6], ground: "#F5F6F3",
+      on: 0.5, off: 0.42, lane: 0.075, line: 0.2, label: 0.6, calm: 0.3,
+      quiet: ".hero-copy", ignore: "#map-demo",
+      base: function () { return demo && demo.getAttribute("data-mode") === "candidate" ? 0.44 : 0.3; }
+    });
+  }
+  var close = document.querySelector(".close");
+  if (close) {
+    caseFlow(close, {
+      ink: [255, 255, 255], wait: [232, 160, 74], gain: [69, 201, 160], loss: [232, 160, 74], ground: "#0E0F11",
+      on: 0.55, off: 0.5, lane: 0.085, line: 0.24, label: 0.6, calm: 0.26,
+      quiet: "h2, .lead, .close-actions, .bring", ignore: null,
+      base: function () { return 0.62; }
+    });
+  }
+})();
+</script>
+</body>
+</html>

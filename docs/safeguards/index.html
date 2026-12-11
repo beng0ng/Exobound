@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Safeguards | ExoBound</title>
+<meta name="description" content="What ExoBound will not do: approval never merges or deploys, and monitoring never expands permission.">
+<link rel="canonical" href="https://exobound.com/safeguards/">
+<meta property="og:url" content="https://exobound.com/safeguards/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ExoBound">
+<meta property="og:title" content="Safeguards | ExoBound">
+<meta property="og:description" content="What ExoBound will not do: approval never merges or deploys, and monitoring never expands permission.">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../assets/mark.png">
+<link rel="preload" href="../assets/fonts/lexend-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+
+<a class="skip" href="#main">Skip to content</a>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-map" viewBox="0 0 24 24"><circle cx="5" cy="6" r="2.2"/><circle cx="19" cy="6" r="2.2"/><circle cx="12" cy="18" r="2.2"/><path d="M7.2 6h9.6M6 8l4.8 8.2M18 8l-4.8 8.2"/></symbol><symbol id="i-diagnose" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 20 20M7.3 10.8h1.7l1.1-2.2 1.5 4 1-1.8h1.4"/></symbol><symbol id="i-pr" viewBox="0 0 24 24"><circle cx="6" cy="5" r="2.2"/><circle cx="6" cy="19" r="2.2"/><circle cx="18" cy="19" r="2.2"/><path d="M6 7.2v9.6M18 16.8V10a3 3 0 0 0-3-3h-3.5M13.5 4.5 11 7l2.5 2.5"/></symbol><symbol id="i-frontier" viewBox="0 0 24 24"><path d="M4 4v16h16M7 15l4-4 3 2 5-6"/></symbol><symbol id="i-registry" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8-7 9.5C8 19 5 15.500 5 11V6z"/><path d="m9 11.500 2.200 2.200L15 9.800"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.500 4.500 4.500L19 7.500"/></symbol><symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 7.500V12l3 2"/></symbol><symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.500"/><path d="M5 20c.8-3.600 3.600-5.500 7-5.500s6.200 1.900 7 5.500"/></symbol><symbol id="i-gauge" viewBox="0 0 24 24"><path d="M4 16a8 8 0 1 1 16 0M12 16l4-5.500"/></symbol><symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4l9 15.500H3zM12 10v4.500M12 17.200v.3"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol><symbol id="i-plug" viewBox="0 0 24 24"><path d="M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0zM12 17v4"/></symbol><symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.500-4.500L4 8M4 4v4h4M4 13a8 8 0 0 0 14.500 4.500L20 16M20 20v-4h-4"/></symbol><symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol><symbol id="i-chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol><symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></symbol><symbol id="i-file" viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7zM14 3v5h5"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.500"/><path d="m16 16 4.500 4.500"/></symbol><symbol id="i-flask" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.800 3h10.400a2 2 0 0 0 1.800-3l-5-9V3M7.500 15h9"/></symbol><symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.700 0l3-3A4 4 0 0 0 13 5.300l-1 1M14 10a4 4 0 0 0-5.700 0l-3 3A4 4 0 0 0 11 18.700l1-1"/></symbol><symbol id="i-sum" viewBox="0 0 24 24"><path d="M6 5h12M6 19h12M6 5l7 7-7 7"/></symbol><symbol id="i-question" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M9.500 9.500a2.500 2.500 0 1 1 3.700 2.200c-.8.500-1.200 1-1.200 2M12 16.800v.2"/></symbol><symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 4 8 4-8 4-8-4zM4 12l8 4 8-4M4 16l8 4 8-4"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.500v13l10-6.500z"/></symbol><symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11 12 4l8 7M6 10v9h12v-9"/></symbol><symbol id="i-mail" viewBox="0 0 24 24"><rect x="3.500" y="5.500" width="17" height="13" rx="2"/><path d="m4 7 8 6 8-6"/></symbol><symbol id="i-scale" viewBox="0 0 24 24"><path d="M12 4v16M7 20h10M5 8h14M5 8l-2.300 5.500a2.500 2.500 0 0 0 4.600 0zM19 8l-2.300 5.500a2.500 2.500 0 0 0 4.600 0z"/></symbol></defs></svg>
+<header class="nav">
+  <div class="wrap nav-row">
+    <a class="brand" href="../" data-route="home" aria-label="ExoBound home"><img src="../assets/logo-dark.png" alt="ExoBound" width="156" height="26"></a>
+    <nav aria-label="Primary" class="nav-main">
+      <div class="nav-item">
+        <button class="nav-link" type="button" id="product-btn" aria-expanded="false" aria-controls="product-menu">Product <svg class="ico ico-sm" aria-hidden="true"><use href="#i-chev"/></svg></button>
+        <div class="mega" id="product-menu" hidden><a href="../autonomy-map/" data-route="autonomy-map"><span class="ico-box"><svg class="ico" aria-hidden="true"><use href="#i-map"/></svg></span><span><b>Autonomy Map</b><small>See where work completes and where it stops.</small></span></a><a href="../diagnosis/" data-route="diagnosis"><span class="ico-box"><svg class="ico" aria-hidden="true"><use href="#i-diagnose"/></svg></span><span><b>Handoff diagnosis</b><small>One evidenced cause for every handoff.</small></span></a><a href="../fix-and-pr/" data-route="fix-and-pr"><span class="ico-box"><svg class="ico" aria-hidden="true"><use href="#i-pr"/></svg></span><span><b>Automatic fix and PR</b><small>A real patch, opened as a draft PR.</small></span></a><a href="../frontier/" data-route="frontier"><span class="ico-box"><svg class="ico" aria-hidden="true"><use href="#i-frontier"/></svg></span><span><b>Autonomy Frontier</b><small>The most autonomy your evidence supports.</small></span></a><a href="../monitoring/" data-route="monitoring"><span class="ico-box"><svg class="ico" aria-hidden="true"><use href="#i-registry"/></svg></span><span><b>Monitoring and registry</b><small>A standing record of every boundary.</small></span></a><a href="../example/" data-route="example"><span class="ico-box"><svg class="ico" aria-hidden="true"><use href="#i-flask"/></svg></span><span><b>Booking example</b><small>Try the boundary on a real workflow.</small></span></a></div>
+      </div>
+      <a class="nav-link" href="../how-it-works/" data-route="how-it-works">How it works</a>
+      <a class="nav-link" href="../example/" data-route="example">Booking example</a>
+      <a class="nav-link" href="../safeguards/" data-route="safeguards">Safeguards</a>
+    </nav>
+    <button class="nav-search" type="button" id="palette-btn" aria-haspopup="dialog"><svg class="ico ico-sm" aria-hidden="true"><use href="#i-search"/></svg> Search <kbd>Ctrl K</kbd></button>
+    <a class="btn btn-primary btn-nav" href="#pilot">Request a pilot</a>
+    <button class="menu-btn" type="button" id="menu-btn" aria-expanded="false" aria-controls="mobile-menu">Menu</button>
+  </div>
+</header>
+<div class="mobile-menu" id="mobile-menu" hidden>
+  <a href="../" data-route="home"><svg class="ico" aria-hidden="true"><use href="#i-home"/></svg> Home</a>
+  <h2>Product</h2>
+  <a href="../autonomy-map/" data-route="autonomy-map"><svg class="ico" aria-hidden="true"><use href="#i-map"/></svg> Autonomy Map</a><a href="../diagnosis/" data-route="diagnosis"><svg class="ico" aria-hidden="true"><use href="#i-diagnose"/></svg> Handoff diagnosis</a><a href="../fix-and-pr/" data-route="fix-and-pr"><svg class="ico" aria-hidden="true"><use href="#i-pr"/></svg> Automatic fix and PR</a><a href="../frontier/" data-route="frontier"><svg class="ico" aria-hidden="true"><use href="#i-frontier"/></svg> Autonomy Frontier</a><a href="../monitoring/" data-route="monitoring"><svg class="ico" aria-hidden="true"><use href="#i-registry"/></svg> Monitoring and registry</a>
+  <h2>Learn</h2>
+  <a href="../how-it-works/" data-route="how-it-works"><svg class="ico" aria-hidden="true"><use href="#i-refresh"/></svg> How it works</a>
+  <a href="../example/" data-route="example"><svg class="ico" aria-hidden="true"><use href="#i-flask"/></svg> Booking example</a>
+  <a href="../safeguards/" data-route="safeguards"><svg class="ico" aria-hidden="true"><use href="#i-lock"/></svg> Safeguards</a>
+</div>
+
+<main id="main">
+
+<div class="view" data-view="safeguards" data-title="Safeguards">
+  <section class="hero hero-sub">
+    <div class="wrap">
+      <div class="sub-copy">
+        <p class="crumb"><span class="ico-box is-ink"><svg class="ico" aria-hidden="true"><use href="#i-lock"/></svg></span><span>Trust</span></p>
+        <h1 tabindex="-1">What ExoBound will not do</h1>
+        <p class="lead">Expanding a boundary never means weakening the policy behind it.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#pilot">Request a pilot</a>
+          <a class="btn btn-secondary" href="../diagnosis/" data-route="diagnosis">See the evidence rules</a>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="stage">
+    <div class="wrap">
+      <div class="panel" data-switch>
+        <div class="panel-bar"><span class="panel-title">What an approval covers</span>
+          <div class="seg" role="group" aria-label="Approval scope">
+            <button type="button" data-show="pilot" aria-pressed="true">Isolated pilot</button>
+            <button type="button" data-show="prod" aria-pressed="false">Production</button>
+          </div>
+        </div>
+        <div class="scope" data-panel="pilot">
+          <div class="scope-item"><svg class="ico" aria-hidden="true"><use href="#i-flask"/></svg> <span>Visible <span class="pill is-ask">TEST_ONLY</span> status</span></div>
+          <div class="scope-item"><svg class="ico" aria-hidden="true"><use href="#i-lock"/></svg> External effects disabled</div>
+          <div class="scope-item"><svg class="ico" aria-hidden="true"><use href="#i-file"/></svg> Unresolved evidence listed</div>
+        </div>
+        <div class="scope" data-panel="prod" hidden>
+          <div class="scope-item"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg> Passing promotion decision required</div>
+          <div class="scope-item"><svg class="ico" aria-hidden="true"><use href="#i-layers"/></svg> Validated on a locked case set</div>
+          <div class="scope-item"><svg class="ico" aria-hidden="true"><use href="#i-user"/></svg> Your team merges and releases</div>
+        </div>
+      </div>
+      <div class="tiles cols-3"><article class="tile"><span class="ico-box"><svg class="ico" aria-hidden="true"><use href="#i-lock"/></svg></span><h3>Approval never merges or deploys</h3><p>It covers one exact candidate version and one scope.</p></article><article class="tile"><span class="ico-box"><svg class="ico" aria-hidden="true"><use href="#i-registry"/></svg></span><h3>Monitoring never expands permission</h3><p>Rollbacks and production changes stay with you.</p></article><article class="tile"><span class="ico-box"><svg class="ico" aria-hidden="true"><use href="#i-scale"/></svg></span><h3>Policy stays with its owner</h3><p>Looser alternatives are proposals until the owner authorizes them.</p></article><article class="tile"><span class="ico-box"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg></span><h3>No credit before proof</h3><p>A case counts only after the independent outcome check passes.</p></article><article class="tile"><span class="ico-box"><svg class="ico" aria-hidden="true"><use href="#i-refresh"/></svg></span><h3>Evidence expires when inputs change</h3><p>A stale snapshot cannot inherit an approval.</p></article><article class="tile"><span class="ico-box"><svg class="ico" aria-hidden="true"><use href="#i-pr"/></svg></span><h3>Writes recheck at commit</h3><p>Certification and slot are rechecked. Duplicates are prevented.</p></article></div>
+    </div>
+  </section>
+</div>
+
+</main>
+
+<div class="dark on-dark">
+  <section class="close" id="pilot" aria-labelledby="pilot-title">
+    <div class="wrap">
+      <h2 id="pilot-title">Find the handoffs your agent no longer needs</h2>
+      <p class="lead">The pilot runs locally against one workflow, end to end.</p>
+      <div class="close-actions">
+        <a class="btn btn-primary" id="pilot-cta" href="#pilot">Request a pilot</a>
+        <a class="btn btn-secondary" href="../how-it-works/" data-route="how-it-works">See how it works</a>
+      </div>
+      <div class="bring">
+        <span>Bring to a pilot:</span>
+        <span class="chip">Cases</span><span class="chip">Traces</span><span class="chip">A matching state snapshot</span><span class="chip">Tool definitions</span><span class="chip">Policy</span><span class="chip">Outcome checks</span>
+      </div>
+    </div>
+  </section>
+  <footer class="footer">
+    <div class="wrap">
+      <div class="footer-grid cols-4">
+        <div class="footer-brand">
+          <img src="../assets/logo-light.png" alt="ExoBound" width="144" height="24">
+          <p>Decision boundary infrastructure for business agents.</p>
+        </div>
+        <div><h3>Product</h3><ul><li><a href="../autonomy-map/" data-route="autonomy-map">Autonomy Map</a></li><li><a href="../diagnosis/" data-route="diagnosis">Handoff diagnosis</a></li><li><a href="../fix-and-pr/" data-route="fix-and-pr">Automatic fix and PR</a></li><li><a href="../frontier/" data-route="frontier">Autonomy Frontier</a></li><li><a href="../monitoring/" data-route="monitoring">Monitoring and registry</a></li></ul></div>
+        <div><h3>Learn</h3><ul><li><a href="../how-it-works/" data-route="how-it-works">How it works</a></li><li><a href="../example/" data-route="example">Booking example</a></li></ul></div>
+        <div><h3>Trust</h3><ul><li><a href="../safeguards/" data-route="safeguards">Safeguards</a></li><li><a href="../diagnosis/" data-route="diagnosis">Evidence rules</a></li></ul></div>
+        <div><h3>Company</h3><ul><li><a href="#pilot">Request a pilot</a></li><li><a href="../" data-route="home">Home</a></li></ul></div>
+      </div>
+      <p class="legal">© 2026 ExoBound. Sample figures on this site come from a labeled demo fixture.</p>
+    </div>
+  </footer>
+</div>
+<dialog class="pilot" id="pilot-dialog" aria-labelledby="pilot-dialog-title">
+  <div class="pilot-head">
+    <div>
+      <h2 id="pilot-dialog-title">Request a pilot</h2>
+      <p>Tell us about your agent and the workflow you want mapped.</p>
+    </div>
+    <button class="pilot-close" type="button" id="pilot-close" aria-label="Close">
+      <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M1 1l12 12M13 1L1 13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+  <form class="pilot-form" id="pilot-form" action="#pilot">
+    <div class="field-row">
+      <div class="field">
+        <label for="pilot-name">Name</label>
+        <input id="pilot-name" name="name" type="text" autocomplete="name" required autofocus>
+      </div>
+      <div class="field">
+        <label for="pilot-email">Work email</label>
+        <input id="pilot-email" name="email" type="email" autocomplete="email" required>
+      </div>
+    </div>
+    <div class="field">
+      <label for="pilot-company">Company</label>
+      <input id="pilot-company" name="company" type="text" autocomplete="organization" required>
+    </div>
+    <div class="field">
+      <label for="pilot-workflow">Workflow to map <span>(optional)</span></label>
+      <input id="pilot-workflow" name="workflow" type="text" placeholder="For example, routine booking for a dispatch agent">
+    </div>
+    <div class="field">
+      <label for="pilot-message">Message <span>(optional)</span></label>
+      <textarea id="pilot-message" name="message" rows="4" placeholder="What does your agent do today, and where does it hand off to a person?"></textarea>
+    </div>
+    <div class="pilot-actions">
+      <button class="btn btn-primary" type="submit" id="pilot-send">Open email draft</button>
+      <button class="btn btn-secondary" type="button" id="pilot-copy-btn">Copy message</button>
+    </div>
+    <p class="pilot-note">Opens your email app with this message addressed to <b>ben@exobound.com</b> and <b>abhishek@exobound.com</b>. Nothing is sent until you press send there.</p>
+    <p class="pilot-status" id="pilot-status" role="status" aria-live="polite"></p>
+    <div class="field pilot-copy" id="pilot-copy" hidden>
+      <label for="pilot-copy-text">Your message</label>
+      <textarea id="pilot-copy-text" readonly rows="7"></textarea>
+    </div>
+  </form>
+</dialog>
+<dialog class="palette" id="palette" aria-label="Search pages">
+  <input type="text" id="palette-input" placeholder="Jump to a page" autocomplete="off" aria-controls="palette-list" autofocus>
+  <ul id="palette-list"><li><a href="../" data-route="home" data-name="home"><svg class="ico" aria-hidden="true"><use href="#i-home"/></svg> Home<small>Page</small></a></li><li><a href="../autonomy-map/" data-route="autonomy-map" data-name="autonomy map"><svg class="ico" aria-hidden="true"><use href="#i-map"/></svg> Autonomy Map<small>Product</small></a></li><li><a href="../diagnosis/" data-route="diagnosis" data-name="handoff diagnosis"><svg class="ico" aria-hidden="true"><use href="#i-diagnose"/></svg> Handoff diagnosis<small>Product</small></a></li><li><a href="../fix-and-pr/" data-route="fix-and-pr" data-name="automatic fix and pr"><svg class="ico" aria-hidden="true"><use href="#i-pr"/></svg> Automatic fix and PR<small>Product</small></a></li><li><a href="../frontier/" data-route="frontier" data-name="autonomy frontier"><svg class="ico" aria-hidden="true"><use href="#i-frontier"/></svg> Autonomy Frontier<small>Product</small></a></li><li><a href="../monitoring/" data-route="monitoring" data-name="monitoring and registry"><svg class="ico" aria-hidden="true"><use href="#i-registry"/></svg> Monitoring and registry<small>Product</small></a></li><li><a href="../how-it-works/" data-route="how-it-works" data-name="how it works"><svg class="ico" aria-hidden="true"><use href="#i-refresh"/></svg> How it works<small>Page</small></a></li><li><a href="../example/" data-route="example" data-name="booking example"><svg class="ico" aria-hidden="true"><use href="#i-flask"/></svg> Booking example<small>Page</small></a></li><li><a href="../safeguards/" data-route="safeguards" data-name="safeguards"><svg class="ico" aria-hidden="true"><use href="#i-lock"/></svg> Safeguards<small>Page</small></a></li><li><a href="#pilot" data-name="request a pilot contact email"><svg class="ico" aria-hidden="true"><use href="#i-mail"/></svg> Request a pilot<small>Action</small></a></li></ul>
+  <p class="empty" id="palette-empty" hidden>No page matches that.</p>
+</dialog>
+
+<script src="../assets/site.js"></script>
+</body>
+</html>
