@@ -161,6 +161,8 @@ notfound = '''<div class="view" data-view="not-found" data-title="Page not found
 </div>'''
 open(OUT + '/404.html', 'w', encoding='utf-8').write(page('', notfound, 'Page not found | ExoBound', 'This page does not exist.', '/', noindex=True))
 if SITE_URL:
+    # GitHub Pages reads the custom domain from this file when publishing from a branch.
+    open(OUT + '/CNAME', 'w').write(SITE_URL.split('://', 1)[1] + '\n')
     open(OUT + '/robots.txt', 'w').write('User-agent: *\nAllow: /\nSitemap: %s/sitemap.xml\n' % SITE_URL)
     open(OUT + '/sitemap.xml', 'w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join('  <url><loc>%s%s</loc></url>\n' % (SITE_URL, path_of(r)) for r in ROUTES) + '</urlset>\n')
 else:
