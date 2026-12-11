@@ -86,8 +86,10 @@ doc = tag_routes(doc)
 # ---------- deploy build: one URL per page ----------
 import os, shutil, json
 SITE_URL = os.environ.get('SITE_URL', '').rstrip('/')
-OUT = os.path.normpath(os.path.join(HERE, '..', 'docs'))
-shutil.rmtree(OUT, ignore_errors=True)
+OUT = os.path.normpath(os.path.join(HERE, '..'))
+# The site is published from the repository root, so only the generated folders are cleared, never the root itself.
+for name in ['assets'] + [r for r in ROUTES if r != 'home']:
+    shutil.rmtree(os.path.join(OUT, name), ignore_errors=True)
 os.makedirs(OUT + '/assets/fonts')
 for f in ('logo-dark.png', 'logo-light.png', 'mark.png'):
     shutil.copy(HERE + '/assets/' + f, OUT + '/assets/' + f)
@@ -163,9 +165,9 @@ open(OUT + '/404.html', 'w', encoding='utf-8').write(page('', notfound, 'Page no
 if SITE_URL:
     # GitHub Pages reads the custom domain from this file when publishing from a branch.
     open(OUT + '/CNAME', 'w').write(SITE_URL.split('://', 1)[1] + '\n')
-    open(OUT + '/robots.txt', 'w').write('User-agent: *\nAllow: /\nSitemap: %s/sitemap.xml\n' % SITE_URL)
+    open(OUT + '/robots.txt', 'w').write('User-agent: *\nAllow: /\nDisallow: /src/\nSitemap: %s/sitemap.xml\n' % SITE_URL)
     open(OUT + '/sitemap.xml', 'w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join('  <url><loc>%s%s</loc></url>\n' % (SITE_URL, path_of(r)) for r in ROUTES) + '</urlset>\n')
 else:
-    open(OUT + '/robots.txt', 'w').write('User-agent: *\nAllow: /\n')
+    open(OUT + '/robots.txt', 'w').write('User-agent: *\nAllow: /\nDisallow: /src/\n')
 open(OUT + '/.nojekyll', 'w').write('')
-print('deploy pages', sorted(os.listdir(OUT)))
+print('site written to', OUT)
