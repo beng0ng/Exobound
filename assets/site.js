@@ -237,7 +237,7 @@
     var title = document.createElement("b"); title.textContent = entry[0];
     graphDetail.appendChild(title); graphDetail.appendChild(document.createTextNode(entry[1]));
     graphNodes.forEach(function (n) { n.setAttribute("aria-pressed", String(n.getAttribute("data-node") === graphPicked)); });
-    graphReadout.textContent = mode === "candidate" ? "72%" : "61%";
+    countTo(graphReadout, mode === "candidate" ? 72 : 61);
     byId("g-current").setAttribute("aria-pressed", String(mode === "current"));
     byId("g-candidate").setAttribute("aria-pressed", String(mode === "candidate"));
   }
@@ -342,6 +342,89 @@
   });
   })();
 
+
+  /* ---------- Motion layer: scroll entrances, counters and quiet loops ---------- */
+  function countTo(el, target, suffix) {
+    suffix = suffix || "%";
+    var from = parseInt(el.textContent, 10);
+    if (reduceMotion || isNaN(from) || from === target) { el.textContent = target + suffix; return; }
+    var start = null, dur = 650;
+    if (el._countRaf) { window.cancelAnimationFrame(el._countRaf); }
+    function step(t) {
+      if (start === null) { start = t; }
+      var k = Math.min(1, (t - start) / dur), e = 1 - Math.pow(1 - k, 3);
+      el.textContent = Math.round(from + (target - from) * e) + suffix;
+      if (k < 1) { el._countRaf = window.requestAnimationFrame(step); } else { el._countRaf = 0; }
+    }
+    el._countRaf = window.requestAnimationFrame(step);
+  }
+  (function () {
+    if (reduceMotion) { return; }
+    var root = document.documentElement;
+    root.classList.add("motion");
+    var io = "IntersectionObserver" in window ? new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        var el = en.target;
+        if (en.isIntersecting) { el.classList.add("is-in"); if (el._onIn) { el._onIn(); } }
+        if (el._loop) { el._loop(en.isIntersecting); }
+        if (en.isIntersecting && !el._loop) { io.unobserve(el); }
+      });
+    }, { threshold: 0.25, rootMargin: "0px 0px -40px 0px" }) : null;
+    function watch(el) { if (io) { io.observe(el); } else { el.classList.add("is-in"); if (el._onIn) { el._onIn(); } } }
+    function index(list) { each(list, function (c, i) { c.style.setProperty("--i", i); }); }
+
+    each(document.querySelectorAll(".tiles, .outcome-tiles, .scope"), function (g) {
+      g.classList.add("a-stagger"); index(g.children);
+      each(g.children, function (c) { var b = c.querySelector(".ico-box"); if (b) { b.style.setProperty("--i", c.style.getPropertyValue("--i")); } });
+      watch(g);
+    });
+    each(document.querySelectorAll(".bars"), function (g) {
+      var labels = g.querySelectorAll(".mono");
+      var targets = Array.prototype.map.call(labels, function (m) { return parseInt(m.textContent, 10); });
+      each(labels, function (m) { m.textContent = "0% correct"; });
+      g._onIn = function () { each(labels, function (m, i) { window.setTimeout(function () { countTo(m, targets[i], "% correct"); }, 250 * i + 300); }); };
+      watch(g);
+    });
+    each(document.querySelectorAll(".diff, .code[data-panel=\"patch\"]"), function (g) {
+      g.classList.add("a-type"); index(g.children); watch(g);
+    });
+    each(document.querySelectorAll(".kv"), function (g) {
+      var kids = g.children;
+      each(kids, function (c, i) { c.style.setProperty("--i", Math.floor(i / 2)); });
+      watch(g);
+    });
+    each(document.querySelectorAll(".mini-plot"), function (g) { index(g.querySelectorAll(".mp-pt")); watch(g); });
+    each(document.querySelectorAll(".plot"), function (g) { index(g.querySelectorAll(".pt")); watch(g); });
+    each(document.querySelectorAll(".record dl"), function (g) { index(g.children); watch(g); });
+    each(document.querySelectorAll(".events"), function (g) { watch(g); });
+
+    /* loops: only run while the element is on screen and the tab is visible */
+    function looper(el, fn, ms) {
+      var timer = 0, on = false;
+      el._loop = function (visible) {
+        on = visible;
+        if (visible && !timer && !document.hidden) { fn(); timer = window.setInterval(fn, ms); }
+        if (!visible && timer) { window.clearInterval(timer); timer = 0; }
+      };
+      document.addEventListener("visibilitychange", function () {
+        if (document.hidden && timer) { window.clearInterval(timer); timer = 0; }
+        else if (!document.hidden && on) { el._loop(true); }
+      });
+      watch(el);
+    }
+    each(document.querySelectorAll(".reasons"), function (g) {
+      var items = g.querySelectorAll(".reason"), at = -1;
+      looper(g, function () { at = (at + 1) % items.length; each(items, function (r, i) { r.classList.toggle("is-scan", i === at); }); }, 1500);
+    });
+    each(document.querySelectorAll(".rail"), function (g) {
+      var items = g.querySelectorAll("li"), at = -1, hold = 0;
+      looper(g, function () {
+        if (at === items.length - 1 && hold < 2) { hold++; return; }
+        hold = 0; at = (at + 1) % items.length;
+        each(items, function (li, i) { li.classList.toggle("is-past", i < at); li.classList.toggle("is-active", i === at); });
+      }, 900);
+    });
+  })();
   (function () {
     if (!document.getElementById("map-demo")) { return; }
   /* Autonomy Map demo: 100 dots, one per percent of in-scope cases (sample data) */
@@ -373,7 +456,7 @@
     var isCandidate = mode === "candidate";
     btnCurrent.setAttribute("aria-pressed", String(!isCandidate));
     btnCandidate.setAttribute("aria-pressed", String(isCandidate));
-    readout.textContent = (isCandidate ? CANDIDATE : CURRENT) + "%";
+    countTo(readout, isCandidate ? CANDIDATE : CURRENT);
     dots.forEach(function (dot, i) {
       var cls = "dot";
       if (i < CURRENT) { cls += " is-done"; }

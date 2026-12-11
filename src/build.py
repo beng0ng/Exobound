@@ -144,7 +144,7 @@ bento_art = {
           </div><p class="caption" style="margin-top: 10px;">Sample walkthrough figures.</p>''',
  'diagnosis': '<div class="reasons"><span class="reason is-proceed">%s Missing evidence</span><span class="reason is-ask">%s Policy restriction</span><span class="reason is-ask">%s Tool limitation</span><span class="reason is-ask">%s Required review</span></div>' % (ico('search'), ico('scale'), ico('plug'), ico('user')),
  'fix-and-pr': '<div class="diff" aria-hidden="true"><span class="del">- return escalate(reason)</span><span class="add">+ skills = get_technician_skills(tech_id)</span><span class="add">+ return book_if_checks_pass(job, skills)</span></div>',
- 'frontier': '''<svg class="mini-plot" viewBox="0 0 320 96" aria-hidden="true"><line x1="8" y1="88" x2="312" y2="88" stroke="#DCDFDA"/><line x1="8" y1="8" x2="8" y2="88" stroke="#DCDFDA"/><line x1="236" y1="8" x2="236" y2="88" stroke="#9A4F06" stroke-dasharray="4 4"/><path d="M70 62 L168 26" fill="none" stroke="#0A7458" stroke-dasharray="2 4"/><circle cx="70" cy="62" r="6" fill="#0E0F11"/><circle cx="90" cy="64" r="6" fill="#fff" stroke="#0E0F11" stroke-width="1.5"/><circle cx="168" cy="26" r="11" fill="#DCF0E8"/><circle cx="168" cy="26" r="7" fill="#0A7458"/><circle cx="276" cy="18" r="6" fill="#fff" stroke="#9A4F06" stroke-width="1.5"/></svg>''',
+ 'frontier': '''<svg class="mini-plot" viewBox="0 0 320 96" aria-hidden="true"><line x1="8" y1="88" x2="312" y2="88" stroke="#DCDFDA"/><line x1="8" y1="8" x2="8" y2="88" stroke="#DCDFDA"/><line x1="236" y1="8" x2="236" y2="88" stroke="#9A4F06" stroke-dasharray="4 4"/><path class="mp-draw" d="M70 62 L168 26" fill="none" stroke="#0A7458" stroke-dasharray="2 4"/><circle class="mp-pt" cx="70" cy="62" r="6" fill="#0E0F11"/><circle class="mp-pt" cx="90" cy="64" r="6" fill="#fff" stroke="#0E0F11" stroke-width="1.5"/><circle class="mp-halo" cx="168" cy="26" r="11" fill="#DCF0E8"/><circle class="mp-pt" cx="168" cy="26" r="7" fill="#0A7458"/><circle class="mp-pt" cx="276" cy="18" r="6" fill="#fff" stroke="#9A4F06" stroke-width="1.5"/></svg>''',
  'monitoring': '<dl class="kv"><dt>scope</dt><dd>Routine booking</dd><dt>requires</dt><dd>Current certification</dd><dt>fallback</dt><dd>Escalate to a person</dd><dt>evidence</dt><dd><span class="pill is-proceed">current</span></dd></dl>',
 }
 spans = {'autonomy-map': 'span-7', 'diagnosis': 'span-5', 'fix-and-pr': 'span-4', 'frontier': 'span-4', 'monitoring': 'span-4'}
@@ -425,6 +425,7 @@ FRONTIER = '''
             <line x1="72" y1="236" x2="696" y2="236" stroke="#DCDFDA"/><line x1="72" y1="126" x2="696" y2="126" stroke="#DCDFDA"/>
             <line id="fr-line" x1="540" y1="24" x2="540" y2="320" stroke="#9A4F06" stroke-width="1.5" stroke-dasharray="6 5"/>
             <text id="fr-limit" x="548" y="44" style="fill: #9A4F06;">Your limit</text>
+            <path class="fr-step" d="M210 236 L400 126" opacity="0.7"/>
             <text x="62" y="240" text-anchor="end">61%%</text><text x="62" y="130" text-anchor="end">72%%</text>
             <text x="72" y="346">Lower cost and latency per task</text><text x="696" y="346" text-anchor="end">Higher</text>
             <text transform="translate(22 320) rotate(-90)">Correct autonomous completion</text>

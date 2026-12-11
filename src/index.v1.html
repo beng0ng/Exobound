@@ -1049,7 +1049,7 @@ dialog.pilot::backdrop { background: rgba(14, 15, 17, 0.56); -webkit-backdrop-fi
     var isCandidate = mode === "candidate";
     btnCurrent.setAttribute("aria-pressed", String(!isCandidate));
     btnCandidate.setAttribute("aria-pressed", String(isCandidate));
-    readout.textContent = (isCandidate ? CANDIDATE : CURRENT) + "%";
+    countTo(readout, isCandidate ? CANDIDATE : CURRENT);
     dots.forEach(function (dot, i) {
       var cls = "dot";
       if (i < CURRENT) { cls += " is-done"; }

@@ -640,4 +640,68 @@ dialog.palette::backdrop { background: rgba(14, 15, 17, 0.45); }
   a.card, .card-top .go { transition: none; }
 }
 
+/* ---------- Motion layer: entrances on scroll, a few quiet loops. Only runs when html has .motion (set by script, off for reduced motion) ---------- */
+.motion .a-stagger > * { opacity: 0; transform: translateY(14px); transition: opacity 0.5s ease, transform 0.5s cubic-bezier(.2,.7,.2,1); transition-delay: calc(var(--i, 0) * 70ms); }
+.motion .a-stagger.is-in > * { opacity: 1; transform: none; }
+.motion .tile .ico-box, .motion .outcome-tile .ico-box { transition: transform 0.45s cubic-bezier(.3,1.6,.5,1) calc(var(--i, 0) * 70ms + 150ms); transform: scale(0.6); }
+.motion .is-in .tile .ico-box, .motion .is-in .outcome-tile .ico-box { transform: none; }
+
+/* bento: bars grow, reasons pop and get scanned, diff lines type in, plot path draws, record rows appear */
+.motion .bars .bar span { transform: scaleX(0); transform-origin: left center; transition: transform 1.1s cubic-bezier(.2,.7,.2,1); }
+.motion .bars .bar-row:nth-child(2) .bar span { transition-delay: 0.25s; }
+.motion .bars.is-in .bar span { transform: none; }
+.motion .reasons .reason { transition: border-color 0.3s ease, box-shadow 0.3s ease, background-color 0.3s ease; }
+.motion .reasons .reason.is-scan { border-color: var(--ink); background: var(--surface); box-shadow: 0 0 0 3px rgba(14,15,17,0.06); }
+.motion .diff span, .motion .code.a-type span { clip-path: inset(0 100% 0 0); transition: clip-path 0.55s steps(28, end); transition-delay: calc(var(--i, 0) * 260ms + 120ms); }
+.motion .diff.is-in span, .motion .code.a-type.is-in span { clip-path: inset(0 0 0 0); }
+.motion .mini-plot .mp-path { stroke-dasharray: 2 4; }
+.motion .mini-plot .mp-draw { stroke-dasharray: 120; stroke-dashoffset: 120; transition: stroke-dashoffset 1s ease 0.3s; }
+.motion .mini-plot.is-in .mp-draw { stroke-dashoffset: 0; }
+.motion .mini-plot .mp-pt { transform-box: fill-box; transform-origin: center; transform: scale(0); transition: transform 0.45s cubic-bezier(.3,1.6,.5,1); transition-delay: calc(var(--i, 0) * 180ms); }
+.motion .mini-plot.is-in .mp-pt { transform: none; }
+.motion .mini-plot.is-in .mp-halo, .motion .plot.is-in .halo { transform-box: fill-box; transform-origin: center; animation: halo-pulse 2.4s ease-in-out 1.4s infinite; }
+@keyframes halo-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.35); } }
+.motion .kv dt, .motion .kv dd { opacity: 0; transform: translateX(-8px); transition: opacity 0.4s ease, transform 0.4s ease; transition-delay: calc(var(--i, 0) * 60ms); }
+.motion .kv.is-in dt, .motion .kv.is-in dd { opacity: 1; transform: none; }
+
+/* live status dots on registry pills */
+#reg-status::before, #reg-evidence::before, .kv .pill::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.motion #reg-status::before, .motion #reg-evidence::before, .motion .kv .pill::before { animation: live-dot 1.8s ease-in-out infinite; }
+@keyframes live-dot { 0%, 100% { opacity: 1; box-shadow: 0 0 0 0 currentColor; } 60% { opacity: 0.55; box-shadow: 0 0 0 4px transparent; } }
+
+/* home step rail: a highlight walks 01 to 07, then starts again */
+.rail .num { transition: background-color 0.35s ease, color 0.35s ease, border-color 0.35s ease, transform 0.35s ease; }
+.rail li::after { content: ""; position: absolute; top: 18px; left: -50%; width: 100%; height: 1px; background: var(--ink); transform: scaleX(0); transform-origin: left center; transition: transform 0.6s ease; }
+.rail li:first-child::after { display: none; }
+.motion .rail li.is-past::after, .motion .rail li.is-active::after { transform: none; }
+.motion .rail li.is-past .num { border-color: var(--ink); }
+.motion .rail li.is-active .num { background: var(--ink); color: #fff; border-color: var(--ink); transform: scale(1.12); }
+
+/* frontier plot: points pop in, the step from current to candidate draws */
+.motion .plot .pt circle:not(.halo) { transform-box: fill-box; transform-origin: center; transform: scale(0); transition: transform 0.5s cubic-bezier(.3,1.6,.5,1); transition-delay: calc(var(--i, 0) * 220ms + 200ms); }
+.motion .plot.is-in .pt circle:not(.halo) { transform: none; }
+.plot .fr-step { fill: none; stroke: #0A7458; stroke-width: 2; stroke-dasharray: 4 6; }
+.motion .plot .fr-step { stroke-dasharray: 260; stroke-dashoffset: 260; transition: stroke-dashoffset 1.2s ease 0.9s; }
+.motion .plot.is-in .fr-step { stroke-dashoffset: 0; }
+
+/* registry: record rows and events arrive in order */
+.motion .record dl > div { opacity: 0; transform: translateX(-10px); transition: opacity 0.4s ease, transform 0.4s ease; transition-delay: calc(var(--i, 0) * 80ms); }
+.motion .record dl.is-in > div { opacity: 1; transform: none; }
+.motion .events li { animation: event-in 0.45s ease both; animation-play-state: paused; }
+.motion .events.is-in li { animation-play-state: running; }
+.motion .events li:nth-child(2) { animation-delay: 0.7s; }
+@keyframes event-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+/* diagnosis: hidden values shimmer until the read runs */
+.motion .twin .veil { background: linear-gradient(90deg, #8A8F96 0%, #8A8F96 40%, #D5D8D3 50%, #8A8F96 60%, #8A8F96 100%); background-size: 300% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: veil-shimmer 2.6s linear infinite; }
+@keyframes veil-shimmer { from { background-position: 100% 0; } to { background-position: 0 0; } }
+.motion .is-revealed .twin [data-reveal] { animation: event-in 0.4s ease both; }
+
+/* readouts that count */
+.readout-num, #g-readout { font-variant-numeric: tabular-nums; }
+
+@media (max-width: 720px) { .rail li::after { display: none; } }
+.motion .mini-plot .mp-halo { opacity: 0; transition: opacity 0.5s ease 0.75s; }
+.motion .mini-plot.is-in .mp-halo { opacity: 1; }
+
 h1[tabindex="-1"]:focus { outline: none; }
