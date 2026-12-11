@@ -704,4 +704,53 @@ dialog.palette::backdrop { background: rgba(14, 15, 17, 0.45); }
 .motion .mini-plot .mp-halo { opacity: 0; transition: opacity 0.5s ease 0.75s; }
 .motion .mini-plot.is-in .mp-halo { opacity: 1; }
 
+/* ---------- Interaction layer ---------- */
+/* cursor spotlight on cards, tiles and panels; tilt on cards and tiles */
+.spot { position: relative; }
+.spot::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity 0.25s ease; background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 50%), rgba(10, 116, 88, 0.09), transparent 45%); z-index: 2; }
+.spot.is-hot::after { opacity: 1; }
+.tilt { transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(var(--ty, 0px)); transition: transform 0.25s ease, border-color 0.15s ease, box-shadow 0.15s ease; will-change: transform; }
+a.card.tilt:hover, a.card.tilt:focus-visible { --ty: -2px; transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(var(--ty)); }
+.tile.tilt:hover { border-color: #B9BDB7; box-shadow: 0 12px 28px -18px rgba(14, 15, 17, 0.3); }
+.motion .no-tr, .motion .no-tr * { transition: none !important; animation: none !important; }
+
+/* home step rail: each step is a button, its caption shows below */
+.rail-btn { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 10px; width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: inherit; cursor: pointer; border-radius: 8px; }
+.rail-btn:hover .num { border-color: var(--ink); }
+.rail-btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+.rail li.is-active .num { background: var(--ink); color: #fff; border-color: var(--ink); }
+.rail-cap { max-width: 720px; margin: 28px auto 0; min-height: 3em; text-align: center; font-size: 16px; line-height: 1.5; color: var(--ink-2); }
+.rail-cap b { color: var(--ink); font-weight: 600; }
+.motion .rail-cap span { animation: event-in 0.35s ease both; }
+
+/* hero dots: hover or tap a dot to read its case */
+.field-wrap { position: relative; }
+.field .dot { cursor: pointer; }
+.field .dot.is-hover { stroke: var(--ink); stroke-width: 3; }
+.dot-tip { position: absolute; z-index: 3; left: 0; top: 0; width: max-content; max-width: 230px; padding: 8px 10px; border-radius: 8px; background: var(--ink); color: #fff; font-size: 12.5px; line-height: 1.4; pointer-events: none; transform: translate(-50%, calc(-100% - 10px)); white-space: normal; box-shadow: 0 8px 20px -8px rgba(14, 15, 17, 0.4); }
+.dot-tip b { display: block; font: 500 11px var(--font-mono); letter-spacing: 0.04em; color: #B9BDB7; margin-bottom: 2px; }
+.dot-tip[hidden] { display: none; }
+.field-hint { margin-top: 6px; font: 400 11.5px var(--font-mono); color: #8A8F96; }
+
+/* frontier: drag the limit on the chart */
+.plot.is-drag-zone { cursor: ew-resize; }
+#fr-grip { cursor: ew-resize; touch-action: none; }
+.plot .pt { cursor: default; }
+.plot .pt:hover circle:not(.halo) { stroke: var(--ink); stroke-width: 3; }
+.plot-hint { padding: 0 var(--space-4) 10px; font: 400 12px var(--font-mono); color: #8A8F96; text-align: center; }
+
+/* patch: hover or focus a line to read why it changed */
+#code-demo .code[data-panel="patch"] span { cursor: help; transition: box-shadow 0.15s ease; }
+#code-demo .code[data-panel="patch"] span.is-note { box-shadow: inset 3px 0 0 var(--ink); }
+#code-demo .code[data-panel="patch"] span:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
+.code-note { display: flex; gap: 10px; align-items: baseline; padding: 12px 20px; border-top: 1px solid var(--line); background: #FAFBF9; font-size: 14px; color: var(--ink-2); min-height: 46px; }
+.code-note b { font: 500 12px var(--font-mono); color: var(--ink); white-space: nowrap; }
+.code-note[hidden] { display: none; }
+
+@media (max-width: 720px) {
+  .rail-btn { flex-direction: row; text-align: left; }
+  .rail-cap { text-align: left; margin-top: 16px; }
+}
+@media (hover: none) { .tilt { transform: none; } }
+
 h1[tabindex="-1"]:focus { outline: none; }

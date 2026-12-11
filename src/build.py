@@ -164,7 +164,7 @@ STEPS = [
  ('Open the PR', 'A draft pull request arrives with everything attached. Your team merges it.', ['Patch', 'Contract', 'Regression cases', 'Checks', 'Evidence links'], ('fix-and-pr', 'Automatic fix and PR')),
  ('Measure again', 'Post-release observations show what improved and whether anything degraded.', ['Completion', 'Business outcomes', 'Degradations'], ('monitoring', 'Monitoring and registry')),
 ]
-rail = ''.join('<li><span class="num">%02d</span>%s</li>' % (n + 1, s[0]) for n, s in enumerate(STEPS))
+rail = ''.join('<li><button class="rail-btn" type="button" aria-pressed="%s" data-cap="%s"><span class="num">%02d</span><span class="rail-name">%s</span></button></li>' % ('true' if n == 0 else 'false', html.escape(s[1], quote=True), n + 1, s[0]) for n, s in enumerate(STEPS))
 
 HOME = '''
 <div class="view" data-view="home" data-title="ExoBound">
@@ -216,7 +216,8 @@ HOME = '''
         <h2 id="rail-title">Seven steps, then it starts again</h2>
         <a class="text-link" href="#how-it-works">Walk through each step %s</a>
       </div>
-      <ol class="rail">%s</ol>
+      <ol class="rail" aria-label="The seven steps. Choose one to read it.">%s</ol>
+      <p class="rail-cap" id="rail-cap" aria-live="polite"><b>01 Connect.</b> <span>Import your agent's history and the checks that define a correct outcome.</span></p>
     </div>
   </section>
 

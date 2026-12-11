@@ -382,7 +382,7 @@
       var labels = g.querySelectorAll(".mono");
       var targets = Array.prototype.map.call(labels, function (m) { return parseInt(m.textContent, 10); });
       each(labels, function (m) { m.textContent = "0% correct"; });
-      g._onIn = function () { each(labels, function (m, i) { window.setTimeout(function () { countTo(m, targets[i], "% correct"); }, 250 * i + 300); }); };
+      g._onIn = function () { each(labels, function (m) { m.textContent = "0% correct"; }); each(labels, function (m, i) { window.setTimeout(function () { countTo(m, targets[i], "% correct"); }, 250 * i + 300); }); };
       watch(g);
     });
     each(document.querySelectorAll(".diff, .code[data-panel=\"patch\"]"), function (g) {
@@ -416,14 +416,195 @@
       var items = g.querySelectorAll(".reason"), at = -1;
       looper(g, function () { at = (at + 1) % items.length; each(items, function (r, i) { r.classList.toggle("is-scan", i === at); }); }, 1500);
     });
-    each(document.querySelectorAll(".rail"), function (g) {
-      var items = g.querySelectorAll("li"), at = -1, hold = 0;
-      looper(g, function () {
-        if (at === items.length - 1 && hold < 2) { hold++; return; }
-        hold = 0; at = (at + 1) % items.length;
-        each(items, function (li, i) { li.classList.toggle("is-past", i < at); li.classList.toggle("is-active", i === at); });
-      }, 900);
+  })();
+
+  /* ---------- Interaction layer ---------- */
+  var finePointer = window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+
+  /* Cursor spotlight on cards, tiles and panels; a slight tilt on the home cards */
+  if (finePointer) {
+    each(document.querySelectorAll("a.card, .tile, .outcome-tile, .panel"), function (el) {
+      el.classList.add("spot");
+      var tilt = !reduceMotion && el.matches("a.card");
+      if (tilt) { el.classList.add("tilt"); }
+      el.addEventListener("pointermove", function (e) {
+        var r = el.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+        el.style.setProperty("--mx", x + "px"); el.style.setProperty("--my", y + "px");
+        el.classList.add("is-hot");
+        if (tilt) {
+          el.style.setProperty("--ry", ((x / r.width - 0.5) * 5).toFixed(2) + "deg");
+          el.style.setProperty("--rx", ((0.5 - y / r.height) * 5).toFixed(2) + "deg");
+        }
+      });
+      el.addEventListener("pointerleave", function () {
+        el.classList.remove("is-hot");
+        el.style.setProperty("--rx", "0deg"); el.style.setProperty("--ry", "0deg");
+      });
     });
+  }
+
+  /* Home cards: pointing at a card plays its picture again */
+  if (!reduceMotion) {
+    each(document.querySelectorAll("a.card"), function (card) {
+      var art = card.querySelector(".bars, .diff, .mini-plot, .kv"), last = 0;
+      var reasons = card.querySelector(".reasons");
+      card.addEventListener("pointerenter", function () {
+        var now = Date.now();
+        if (reasons) {
+          var items = reasons.querySelectorAll(".reason");
+          each(items, function (r, i) { window.setTimeout(function () { each(items, function (x, j) { x.classList.toggle("is-scan", j === i); }); }, i * 160); });
+        }
+        if (!art || now - last < 2500 || !art.classList.contains("is-in")) { return; }
+        last = now;
+        art.classList.add("no-tr"); art.classList.remove("is-in");
+        void art.offsetWidth;
+        art.classList.remove("no-tr");
+        window.requestAnimationFrame(function () { art.classList.add("is-in"); if (art._onIn) { art._onIn(); } });
+      });
+    });
+  }
+
+  /* Home step rail: choose a step to read it; it walks on its own until someone chooses */
+  (function () {
+    var rail = document.querySelector(".rail"), cap = byId("rail-cap");
+    if (!rail || !cap) { return; }
+    var items = rail.querySelectorAll("li"), btns = rail.querySelectorAll(".rail-btn"), at = 0, pausedUntil = 0, hold = 0;
+    function set(i) {
+      at = i;
+      each(items, function (li, j) { li.classList.toggle("is-past", j < i); li.classList.toggle("is-active", j === i); });
+      each(btns, function (b, j) { b.setAttribute("aria-pressed", String(j === i)); });
+      var b = btns[i];
+      cap.innerHTML = "";
+      var t = document.createElement("b"); t.textContent = b.querySelector(".num").textContent + " " + b.querySelector(".rail-name").textContent + ".";
+      var d = document.createElement("span"); d.textContent = b.getAttribute("data-cap");
+      cap.appendChild(t); cap.appendChild(document.createTextNode(" ")); cap.appendChild(d);
+    }
+    each(btns, function (b, i) {
+      function choose() { pausedUntil = Date.now() + 9000; set(i); }
+      b.addEventListener("click", choose);
+      b.addEventListener("focus", choose);
+      if (finePointer) { b.addEventListener("pointerenter", choose); }
+    });
+    set(0);
+    if (reduceMotion) { return; }
+    var timer = 0, visible = false;
+    function tick() {
+      if (Date.now() < pausedUntil) { return; }
+      if (at === items.length - 1 && hold < 2) { hold++; return; }
+      hold = 0; set((at + 1) % items.length);
+    }
+    function run(on) {
+      visible = on;
+      if (on && !timer && !document.hidden) { timer = window.setInterval(tick, 1800); }
+      if ((!on || document.hidden) && timer) { window.clearInterval(timer); timer = 0; }
+    }
+    document.addEventListener("visibilitychange", function () { run(visible); });
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(function (en) { run(en[0].isIntersecting); }, { threshold: 0.3 }).observe(rail);
+    } else { run(true); }
+  })();
+
+  /* Hero dots: hover or tap a dot to read its case (sample data) */
+  (function () {
+    var field = byId("field"), demo = byId("map-demo");
+    if (!field || !demo) { return; }
+    var wrap = document.createElement("div"); wrap.className = "field-wrap";
+    field.parentNode.insertBefore(wrap, field); wrap.appendChild(field);
+    var tip = document.createElement("div"); tip.className = "dot-tip"; tip.hidden = true; tip.setAttribute("role", "status");
+    wrap.appendChild(tip);
+    var hint = document.createElement("p"); hint.className = "field-hint"; hint.textContent = finePointer ? "Point at any dot to see its case." : "Tap any dot to see its case.";
+    wrap.appendChild(hint);
+    var reasons = ["Emergency, so a person decides", "Slot gone at commit, so it escalates", "Price above the agent's authority", "Job belongs to another tenant"];
+    var hot = null;
+    function describe(i) {
+      var cand = demo.getAttribute("data-mode") === "candidate";
+      if (i < 61) { return ["Case " + (i + 1), "Completed correctly, no handoff."]; }
+      if (i < 72) { return ["Case " + (i + 1), cand ? "Gained: the candidate reads certification first, then books." : "Handed off: certification unknown."]; }
+      return ["Case " + (i + 1), "Handed off: " + reasons[i % reasons.length] + "."];
+    }
+    function show(dot) {
+      if (hot) { hot.classList.remove("is-hover"); }
+      hot = dot; dot.classList.add("is-hover");
+      var d = describe(Array.prototype.indexOf.call(field.querySelectorAll(".dot"), dot));
+      tip.innerHTML = ""; var b = document.createElement("b"); b.textContent = d[0] + " · sample"; tip.appendChild(b); tip.appendChild(document.createTextNode(d[1]));
+      var wr = wrap.getBoundingClientRect(), r = dot.getBoundingClientRect();
+      var x = Math.min(Math.max(r.left + r.width / 2 - wr.left, 110), wr.width - 110);
+      tip.style.left = x + "px"; tip.style.top = (r.top - wr.top) + "px"; tip.hidden = false;
+    }
+    function hide() { if (hot) { hot.classList.remove("is-hover"); hot = null; } tip.hidden = true; }
+    field.addEventListener("pointerover", function (e) { if (e.target.classList && e.target.classList.contains("dot")) { show(e.target); } });
+    field.addEventListener("pointerleave", hide);
+    field.addEventListener("click", function (e) { if (e.target.classList && e.target.classList.contains("dot")) { show(e.target); } });
+    document.addEventListener("pointerdown", function (e) { if (!field.contains(e.target)) { hide(); } });
+  })();
+
+  /* Frontier: drag the limit straight on the chart */
+  (function () {
+    var range = byId("fr-range"), demo = byId("frontier-demo");
+    if (!range || !demo) { return; }
+    var svg = demo.querySelector(".plot"), line = byId("fr-line"), NS = "http://www.w3.org/2000/svg";
+    var grip = document.createElementNS(NS, "rect");
+    grip.setAttribute("id", "fr-grip"); grip.setAttribute("width", "18"); grip.setAttribute("height", "30"); grip.setAttribute("rx", "5");
+    grip.setAttribute("fill", "#9A4F06"); grip.setAttribute("y", "157");
+    svg.appendChild(grip);
+    function place() { grip.setAttribute("x", Number(range.value) - 9); }
+    range.addEventListener("input", place); place();
+    function toSvgX(e) { var pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; return pt.matrixTransform(svg.getScreenCTM().inverse()).x; }
+    function setX(x) {
+      var min = Number(range.min), max = Number(range.max);
+      range.value = String(Math.round(Math.min(max, Math.max(min, x)) / 2) * 2);
+      range.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+    var dragging = false;
+    svg.addEventListener("pointerdown", function (e) {
+      var x = toSvgX(e);
+      if (x < 72 || x > 700) { return; }
+      if (e.pointerType === "touch" && Math.abs(x - Number(range.value)) > 30) { return; }
+      dragging = true; svg.setPointerCapture(e.pointerId); setX(x); e.preventDefault();
+    });
+    svg.addEventListener("pointermove", function (e) {
+      var x = toSvgX(e);
+      svg.classList.toggle("is-drag-zone", x >= 72 && x <= 700);
+      if (dragging) { setX(x); }
+    });
+    function stop() { dragging = false; }
+    svg.addEventListener("pointerup", stop); svg.addEventListener("pointercancel", stop);
+    var hint = document.createElement("p"); hint.className = "plot-hint"; hint.textContent = "Drag the orange limit on the chart, or use the slider.";
+    var row = demo.querySelector(".limit-row"); row.parentNode.insertBefore(hint, row);
+    void line;
+  })();
+
+  /* Patch: point at or focus a line to read why it changed */
+  (function () {
+    var pre = document.querySelector('#code-demo .code[data-panel="patch"]');
+    if (!pre) { return; }
+    var notes = [
+      "The booking decision the agent already makes.",
+      "Before: every routine booking escalated, because certification was never read.",
+      "After: read certification first, from the authoritative source.",
+      "Check that the technician's certificate is current for this job.",
+      "Expired or missing certification still goes to a person.",
+      "Book only when every boundary check passes."
+    ];
+    var note = document.createElement("div"); note.className = "code-note"; note.setAttribute("aria-live", "polite");
+    var label = document.createElement("b"), text = document.createElement("span");
+    note.appendChild(label); note.appendChild(text);
+    pre.parentNode.insertBefore(note, pre.nextSibling);
+    var lines = pre.querySelectorAll("span");
+    function pick(i) {
+      each(lines, function (l, j) { l.classList.toggle("is-note", j === i); });
+      label.textContent = "Line " + (i + 1); text.textContent = notes[i] || "";
+    }
+    function idle() { each(lines, function (l) { l.classList.remove("is-note"); }); label.textContent = "Tip"; text.textContent = "Point at a line, or tab to it, to see why it changed."; }
+    each(lines, function (l, i) {
+      l.setAttribute("tabindex", "0");
+      l.addEventListener("pointerenter", function () { pick(i); });
+      l.addEventListener("focus", function () { pick(i); });
+      l.addEventListener("click", function () { pick(i); });
+    });
+    pre.addEventListener("pointerleave", idle);
+    idle();
+    new MutationObserver(function () { note.hidden = pre.hidden; }).observe(pre, { attributes: true, attributeFilter: ["hidden"] });
   })();
   (function () {
     if (!document.getElementById("map-demo")) { return; }
