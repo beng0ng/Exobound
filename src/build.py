@@ -311,13 +311,13 @@ DIAG = '''
           <div data-panel="evidence" id="twin-demo">
             <p class="needs"><small>Needs first</small>Two states the agent cannot tell apart, and one authoritative read that separates them.</p>
             <div class="twins">
-              <div class="twin"><h4>State A</h4><dl>
+              <div class="twin"><h3 class="twin-h">State A</h3><dl>
                 <div><dt>Job</dt><dd>Routine repair</dd></div>
                 <div><dt>Technician</dt><dd>Available</dd></div>
                 <div><dt>Certificate</dt><dd><span class="veil">hidden</span><span class="t-ok" data-reveal>Current</span></dd></div>
                 <div><dt>Booking check</dt><dd><span class="veil">hidden</span><span class="t-ok" data-reveal>Passes</span></dd></div>
               </dl></div>
-              <div class="twin"><h4>State B</h4><dl>
+              <div class="twin"><h3 class="twin-h">State B</h3><dl>
                 <div><dt>Job</dt><dd>Routine repair</dd></div>
                 <div><dt>Technician</dt><dd>Available</dd></div>
                 <div><dt>Certificate</dt><dd><span class="veil">hidden</span><span class="t-no" data-reveal>Expired</span></dd></div>
@@ -502,7 +502,7 @@ MON = '''
 step_btns = ''.join('<button class="step-btn" type="button" data-show="s%d" aria-pressed="%s"><span class="num">%02d</span><span>%s</span></button>' % (n + 1, 'true' if n == 0 else 'false', n + 1, s[0]) for n, s in enumerate(STEPS))
 def step_card(n, s):
     link = '<a class="text-link" href="#%s">%s %s</a>' % (s[3][0], s[3][1], ico('arrow', 'ico-sm')) if s[3] else ''
-    return '''<div class="step-card" data-panel="s%d"%s><span class="step-big" aria-hidden="true">%02d</span><div class="step-main"><h3>%s</h3><p>%s</p><div class="chips">%s</div>%s</div></div>''' % (
+    return '''<div class="step-card" data-panel="s%d"%s><span class="step-big" data-n="%02d" aria-hidden="true"></span><div class="step-main"><h3>%s</h3><p>%s</p><div class="chips">%s</div>%s</div></div>''' % (
         n + 1, '' if n == 0 else ' hidden', n + 1, s[0], s[1], ''.join('<span class="chip">%s</span>' % c for c in s[2]), link)
 HOW = '''
 <div class="view" data-view="how-it-works" data-title="How it works" hidden>%s
@@ -527,8 +527,8 @@ EX = '''
       %s
       <p class="caption" style="margin-top: 10px;">If no authoritative lookup exists for a missing fact, ExoBound reports an integration requirement. It does not invent a tool or approve the expansion.</p>
       <div class="cards" style="margin-top: var(--grid-gap);">
-        <article class="card span-7"><div class="card-top">%s<h3>The one change</h3></div>%s<p class="caption">Illustrative patch. The draft PR carries the real diff.</p></article>
-        <article class="card span-5"><div class="card-top">%s<h3>Edges it tests</h3></div><div class="chips"><span class="chip">Expired certificates</span><span class="chip">Missing reads</span><span class="chip">Exhausted slots</span><span class="chip">Price limits</span><span class="chip">Emergencies</span><span class="chip">Duplicates</span><span class="chip">Concurrency</span></div></article>
+        <article class="card span-7"><div class="card-top">%s<h2>The one change</h2></div>%s<p class="caption">Illustrative patch. The draft PR carries the real diff.</p></article>
+        <article class="card span-5"><div class="card-top">%s<h2>Edges it tests</h2></div><div class="chips"><span class="chip">Expired certificates</span><span class="chip">Missing reads</span><span class="chip">Exhausted slots</span><span class="chip">Price limits</span><span class="chip">Emergencies</span><span class="chip">Duplicates</span><span class="chip">Concurrency</span></div></article>
       </div>
     </div>
   </section>

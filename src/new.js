@@ -309,7 +309,7 @@
     function watch(el) { if (io) { io.observe(el); } else { el.classList.add("is-in"); if (el._onIn) { el._onIn(); } } }
     function index(list) { each(list, function (c, i) { c.style.setProperty("--i", i); }); }
 
-    each(document.querySelectorAll(".tiles, .outcome-tiles, .scope"), function (g) {
+    each(document.querySelectorAll(".tiles, .outcome-tiles, .scope, .spec, .proc, .io, .faq, .dbody > .dnote:first-child"), function (g) {
       g.classList.add("a-stagger"); index(g.children);
       each(g.children, function (c) { var b = c.querySelector(".ico-box"); if (b) { b.style.setProperty("--i", c.style.getPropertyValue("--i")); } });
       watch(g);

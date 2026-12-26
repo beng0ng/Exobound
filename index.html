@@ -11,10 +11,24 @@
 <meta property="og:site_name" content="ExoBound">
 <meta property="og:title" content="ExoBound | Decision boundary infrastructure for business agents">
 <meta property="og:description" content="Make your agent do more work correctly. ExoBound finds the handoffs a change can remove, proves it in a sandbox, and ships it as a pull request.">
-<meta name="twitter:card" content="summary">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="ExoBound | Decision boundary infrastructure for business agents">
+<meta name="twitter:description" content="Make your agent do more work correctly. ExoBound finds the handoffs a change can remove, proves it in a sandbox, and ships it as a pull request.">
+<meta property="og:image" content="https://exobound.com/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="ExoBound: the same 100 booking cases, 61% correct for the current agent and 72% for the tested candidate. Sample figures.">
+<meta name="twitter:image" content="https://exobound.com/assets/og.png">
+<meta name="theme-color" content="#F5F6F3">
 <link rel="icon" href="./assets/mark.png">
+<link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
 <link rel="preload" href="./assets/fonts/lexend-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="./assets/fonts/ibm-plex-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="./assets/fonts/ibm-plex-mono-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="./assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"ExoBound","url":"https://exobound.com/","logo":"https://exobound.com/assets/apple-touch-icon.png","description":"Decision boundary infrastructure for business agents."}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"ExoBound","url":"https://exobound.com/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Does ExoBound change our policy?","acceptedAnswer":{"@type":"Answer","text":"No. It finds handoffs that happen because the agent lacks a fact or a tool. If a looser policy looks better, ExoBound tests it only as a proposal, and the policy owner decides."}},{"@type":"Question","name":"Does approving a candidate deploy it?","acceptedAnswer":{"@type":"Answer","text":"No. Approval records the owner, intent, candidate hash and experiment for one exact version and scope. Your team reviews and merges the draft pull request and decides when to release."}},{"@type":"Question","name":"Where does a pilot run?","acceptedAnswer":{"@type":"Answer","text":"Locally, against isolated copies of your state. External effects are turned off, so nothing reaches a real customer or a live system during the pilot."}},{"@type":"Question","name":"How is an improvement counted?","acceptedAnswer":{"@type":"Answer","text":"A case counts as correct only after the independent outcome check passes. Unknown outcomes are reported on their own line and never credited. Real runs compute their own counts, gains, costs and uncertainty."}},{"@type":"Question","name":"What if no tool can provide the missing fact?","acceptedAnswer":{"@type":"Answer","text":"ExoBound reports an integration requirement and keeps the handoff. It does not invent a tool or approve an expansion it cannot test."}},{"@type":"Question","name":"Do we have to write down every rule first?","acceptedAnswer":{"@type":"Answer","text":"No. ExoBound proposes missing facts from patterns in your traces and the fields your tools declare, then tests them. Repeated behavior counts as evidence of a pattern, not proof of a requirement."}},{"@type":"Question","name":"Can we run it without the browser?","acceptedAnswer":{"@type":"Answer","text":"Yes. The same journey runs from a headless CLI, with the same evidence and the same approval steps."}},{"@type":"Question","name":"Where do the numbers on this site come from?","acceptedAnswer":{"@type":"Answer","text":"They are sample walkthrough figures from a labeled demo fixture: 147 handoffs, 63 candidate cases and a move from 61% to 72% correct completion. Your runs compute their own."}}]}</script>
 </head>
 <body>
 
@@ -22,7 +36,7 @@
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-map" viewBox="0 0 24 24"><circle cx="5" cy="6" r="2.2"/><circle cx="19" cy="6" r="2.2"/><circle cx="12" cy="18" r="2.2"/><path d="M7.2 6h9.6M6 8l4.8 8.2M18 8l-4.8 8.2"/></symbol><symbol id="i-diagnose" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 20 20M7.3 10.8h1.7l1.1-2.2 1.5 4 1-1.8h1.4"/></symbol><symbol id="i-pr" viewBox="0 0 24 24"><circle cx="6" cy="5" r="2.2"/><circle cx="6" cy="19" r="2.2"/><circle cx="18" cy="19" r="2.2"/><path d="M6 7.2v9.6M18 16.8V10a3 3 0 0 0-3-3h-3.5M13.5 4.5 11 7l2.5 2.5"/></symbol><symbol id="i-frontier" viewBox="0 0 24 24"><path d="M4 4v16h16M7 15l4-4 3 2 5-6"/></symbol><symbol id="i-registry" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8-7 9.5C8 19 5 15.500 5 11V6z"/><path d="m9 11.500 2.200 2.200L15 9.800"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.500 4.500 4.500L19 7.500"/></symbol><symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 7.500V12l3 2"/></symbol><symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.500"/><path d="M5 20c.8-3.600 3.600-5.500 7-5.500s6.200 1.900 7 5.500"/></symbol><symbol id="i-gauge" viewBox="0 0 24 24"><path d="M4 16a8 8 0 1 1 16 0M12 16l4-5.500"/></symbol><symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4l9 15.500H3zM12 10v4.500M12 17.200v.3"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol><symbol id="i-plug" viewBox="0 0 24 24"><path d="M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0zM12 17v4"/></symbol><symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.500-4.500L4 8M4 4v4h4M4 13a8 8 0 0 0 14.500 4.500L20 16M20 20v-4h-4"/></symbol><symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol><symbol id="i-chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol><symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></symbol><symbol id="i-file" viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7zM14 3v5h5"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.500"/><path d="m16 16 4.500 4.500"/></symbol><symbol id="i-flask" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.800 3h10.400a2 2 0 0 0 1.800-3l-5-9V3M7.500 15h9"/></symbol><symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.700 0l3-3A4 4 0 0 0 13 5.300l-1 1M14 10a4 4 0 0 0-5.700 0l-3 3A4 4 0 0 0 11 18.700l1-1"/></symbol><symbol id="i-sum" viewBox="0 0 24 24"><path d="M6 5h12M6 19h12M6 5l7 7-7 7"/></symbol><symbol id="i-question" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M9.500 9.500a2.500 2.500 0 1 1 3.700 2.200c-.8.500-1.200 1-1.200 2M12 16.800v.2"/></symbol><symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 4 8 4-8 4-8-4zM4 12l8 4 8-4M4 16l8 4 8-4"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.500v13l10-6.500z"/></symbol><symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11 12 4l8 7M6 10v9h12v-9"/></symbol><symbol id="i-mail" viewBox="0 0 24 24"><rect x="3.500" y="5.500" width="17" height="13" rx="2"/><path d="m4 7 8 6 8-6"/></symbol><symbol id="i-scale" viewBox="0 0 24 24"><path d="M12 4v16M7 20h10M5 8h14M5 8l-2.300 5.500a2.500 2.500 0 0 0 4.600 0zM19 8l-2.300 5.500a2.500 2.500 0 0 0 4.600 0z"/></symbol></defs></svg>
 <header class="nav">
   <div class="wrap nav-row">
-    <a class="brand" href="./" data-route="home" aria-label="ExoBound home"><img src="./assets/logo-dark.png" alt="ExoBound" width="156" height="26"></a>
+    <a class="brand" href="./" data-route="home" aria-label="ExoBound home"><img src="./assets/logo-dark.webp" alt="ExoBound" width="156" height="26"></a>
     <nav aria-label="Primary" class="nav-main">
       <div class="nav-item">
         <button class="nav-link" type="button" id="product-btn" aria-expanded="false" aria-controls="product-menu">Product <svg class="ico ico-sm" aria-hidden="true"><use href="#i-chev"/></svg></button>
@@ -119,6 +133,17 @@
     </div>
   </section>
 
+
+  <section class="section dsec dsec-rule" aria-labelledby="boundary-title">
+    <div class="wrap dgrid">
+      <header class="dhead">
+        <p class="dnum"><span>The idea</span></p>
+        <h2 id="boundary-title">A decision boundary says when an agent may act alone</h2>
+        <p class="dlead">It names what the agent must know, which policy applies, which checks must pass, and when it must ask a person.</p>
+      </header>
+      <div class="dbody"><div class="spec-wrap"><div class="spec-head"><span>book_routine_job</span><span class="tag">illustration</span></div><dl class="spec"><div><dt>must know</dt><dd><b>Current certification for the job type</b><span>Read from the technician record, not inferred.</span></dd></div><div><dt>policy</dt><dd><b>Routine repairs only</b><span>Emergencies always go to a person.</span></dd></div><div><dt>checks</dt><dd><b>Slot open, job belongs to this business, price within authority</b><span>Each one passes before the booking is written.</span></dd></div><div><dt>ask a person</dt><dd><b>When evidence is missing, expired or contradictory</b><span>The fallback stays in place after every change.</span></dd></div></dl></div><p class="dpara">ExoBound expands a boundary when more valid cases can meet the same conditions. An authoritative lookup or a better tool can do that without weakening anything. A real policy change still belongs to the person who owns the policy.</p></div>
+    </div>
+  </section>
   <section class="section section-white" aria-labelledby="product-title">
     <div class="wrap">
       <div class="split-head">
@@ -193,6 +218,27 @@
       </div>
     </div>
   </section>
+
+  <section class="section dsec" aria-labelledby="deliver-title">
+    <div class="wrap dgrid">
+      <header class="dhead">
+        <p class="dnum"><span>The pilot</span></p>
+        <h2 id="deliver-title">What you bring and what you leave with</h2>
+        <p class="dlead">A pilot covers one workflow from import to a measured release. It runs locally against isolated copies of your state, with external effects turned off.</p>
+      </header>
+      <div class="dbody"><div class="io"><div class="io-col io-in"><h3>You bring</h3><ul><li>Cases from the workflow</li><li>Agent traces</li><li>A state snapshot that matches those cases</li><li>Tool definitions</li><li>The policy that governs the action</li><li>Outcome checks your team approves, supplied separately</li></ul></div><div class="io-col io-out"><h3>You leave with</h3><ul><li>An Autonomy Map of completion and handoffs by action</li><li>A diagnosis for each handoff, with its evidence</li><li>A tested candidate compared with the current agent and a repeat of it</li><li>A draft pull request with the patch, contract, regression cases and test command</li><li>A registry entry that records why the action is allowed</li><li>A post-release measurement against the shipped version</li></ul></div></div><div class="dnote is-plain"><p class="dnote-label">Built for</p><p>Teams that own their agent's code, such as an AI vendor whose dispatch agent serves HVAC and plumbing businesses. An engineering lead connects the agent, runs the experiment and merges the change. An operations owner answers specific policy questions when they come up.</p></div><p class="dpara">The first supported workflow is routine job booking in HVAC and plumbing dispatch. Other action families still appear on the Autonomy Map, and support for more workflows follows customer use.</p></div>
+    </div>
+  </section>
+  <section class="section dsec section-white" aria-labelledby="faq-title">
+    <div class="wrap dgrid">
+      <header class="dhead">
+        <p class="dnum"><span>Questions</span></p>
+        <h2 id="faq-title">Common questions</h2>
+        
+      </header>
+      <div class="dbody"><div class="faq"><details><summary><span>Does ExoBound change our policy?</span><svg class="faq-mark" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M8 3v10"/></svg></summary><div class="faq-a"><p>No. It finds handoffs that happen because the agent lacks a fact or a tool. If a looser policy looks better, ExoBound tests it only as a proposal, and the policy owner decides.</p></div></details><details><summary><span>Does approving a candidate deploy it?</span><svg class="faq-mark" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M8 3v10"/></svg></summary><div class="faq-a"><p>No. Approval records the owner, intent, candidate hash and experiment for one exact version and scope. Your team reviews and merges the draft pull request and decides when to release.</p></div></details><details><summary><span>Where does a pilot run?</span><svg class="faq-mark" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M8 3v10"/></svg></summary><div class="faq-a"><p>Locally, against isolated copies of your state. External effects are turned off, so nothing reaches a real customer or a live system during the pilot.</p></div></details><details><summary><span>How is an improvement counted?</span><svg class="faq-mark" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M8 3v10"/></svg></summary><div class="faq-a"><p>A case counts as correct only after the independent outcome check passes. Unknown outcomes are reported on their own line and never credited. Real runs compute their own counts, gains, costs and uncertainty.</p></div></details><details><summary><span>What if no tool can provide the missing fact?</span><svg class="faq-mark" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M8 3v10"/></svg></summary><div class="faq-a"><p>ExoBound reports an integration requirement and keeps the handoff. It does not invent a tool or approve an expansion it cannot test.</p></div></details><details><summary><span>Do we have to write down every rule first?</span><svg class="faq-mark" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M8 3v10"/></svg></summary><div class="faq-a"><p>No. ExoBound proposes missing facts from patterns in your traces and the fields your tools declare, then tests them. Repeated behavior counts as evidence of a pattern, not proof of a requirement.</p></div></details><details><summary><span>Can we run it without the browser?</span><svg class="faq-mark" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M8 3v10"/></svg></summary><div class="faq-a"><p>Yes. The same journey runs from a headless CLI, with the same evidence and the same approval steps.</p></div></details><details><summary><span>Where do the numbers on this site come from?</span><svg class="faq-mark" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M8 3v10"/></svg></summary><div class="faq-a"><p>They are sample walkthrough figures from a labeled demo fixture: 147 handoffs, 63 candidate cases and a move from 61% to 72% correct completion. Your runs compute their own.</p></div></details></div></div>
+    </div>
+  </section>
 </div>
 
 </main>
@@ -216,7 +262,7 @@
     <div class="wrap">
       <div class="footer-grid cols-4">
         <div class="footer-brand">
-          <img src="./assets/logo-light.png" alt="ExoBound" width="144" height="24">
+          <img src="./assets/logo-light.webp" alt="ExoBound" width="144" height="24">
           <p>Decision boundary infrastructure for business agents.</p>
         </div>
         <div><h3>Product</h3><ul><li><a href="./autonomy-map/" data-route="autonomy-map">Autonomy Map</a></li><li><a href="./diagnosis/" data-route="diagnosis">Handoff diagnosis</a></li><li><a href="./fix-and-pr/" data-route="fix-and-pr">Automatic fix and PR</a></li><li><a href="./frontier/" data-route="frontier">Autonomy Frontier</a></li><li><a href="./monitoring/" data-route="monitoring">Monitoring and registry</a></li></ul></div>
