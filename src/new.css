@@ -593,3 +593,36 @@ a.card.tilt:hover, a.card.tilt:focus-visible { --ty: -2px; transform: perspectiv
 
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 .step-big::before { content: attr(data-n); }
+
+/* ---------- Polish pass ---------- */
+.dhead h2 { scroll-margin-top: calc(var(--nav-height) + 32px); }
+#demo { scroll-margin-top: calc(var(--nav-height) + 16px); }
+.dhead-aside { margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--line); }
+.dhead-aside p { margin-bottom: 10px; font-size: 15px; color: var(--ink-2); }
+.sh-title { display: flex; flex-direction: column; gap: 14px; min-width: min(100%, 440px); }
+.teaser-lead { max-width: 440px; font-size: 16px; line-height: 1.6; color: var(--ink-2); }
+
+.hero-sub.has-toc > .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 340px); gap: 48px; align-items: end; }
+.onpage { padding: 18px 20px 10px; background: rgba(255, 255, 255, 0.82); border: 1px solid var(--line); border-radius: var(--radius-card); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.onpage-h { margin-bottom: 6px; font: 500 12.5px var(--font-mono); letter-spacing: 0.02em; color: var(--ink-2); }
+.onpage ol { list-style: none; margin: 0; padding: 0; }
+.onpage li + li { border-top: 1px solid var(--line); }
+.onpage a { display: flex; align-items: baseline; gap: 12px; padding: 10px 0; font-size: 14.5px; line-height: 1.4; text-decoration: none; color: var(--ink); }
+.onpage a:hover span:last-child { text-decoration: underline; text-underline-offset: 3px; }
+.onpage-n { flex: none; width: 22px; font: 500 12px var(--font-mono); color: var(--ink-2); }
+
+@media (max-width: 960px) {
+  .hero-sub.has-toc > .wrap { display: block; }
+  .onpage { display: none; }
+}
+@media (max-width: 640px) {
+  .card .diff { white-space: pre-wrap; word-break: break-word; font-size: 11.5px; }
+  .hero .hero-actions .btn { flex: 1 1 100%; }
+  .sub-copy { align-items: stretch; }
+  .sub-copy .crumb, .sub-copy h1, .sub-copy .lead { align-self: flex-start; }
+}
+#code-demo .tab-body { display: flex; flex-direction: column; }
+#code-demo .tab-body > .code[data-panel="patch"]:not([hidden]) { flex: 1; }
+#code-demo .code-note { margin-top: auto; }
+.brand { min-height: 44px; }
+#code-demo .code span { min-height: 24px; }

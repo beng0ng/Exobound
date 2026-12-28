@@ -8,7 +8,7 @@ def esc(s):
     return html.escape(s, quote=False)
 
 # ---------- components ----------
-def section(sid, kicker, title, lead, body, white=False, num=None, rule=False):
+def section(sid, kicker, title, lead, body, white=False, num=None, rule=False, aside=''):
     cls = 'section dsec' + (' section-white' if white else '') + (' dsec-rule' if rule else '')
     n = '<span class="dnum-n">%02d</span>' % num if num else ''
     lead_html = '<p class="dlead">%s</p>' % lead if lead else ''
@@ -18,11 +18,11 @@ def section(sid, kicker, title, lead, body, white=False, num=None, rule=False):
       <header class="dhead">
         <p class="dnum">%s<span>%s</span></p>
         <h2 id="%s">%s</h2>
-        %s
+        %s%s
       </header>
       <div class="dbody">%s</div>
     </div>
-  </section>''' % (cls, sid, n, kicker, sid, title, lead_html, body)
+  </section>''' % (cls, sid, n, kicker, sid, title, lead_html, aside, body)
 
 def spec(rows, head=None, tag=None):
     """rows: (key, title, text). title may be empty."""
@@ -98,7 +98,8 @@ HOME_PILOT = section('deliver-title', 'The pilot', 'What you bring and what you 
   note('Built for', 'Teams that own their agent\'s code, such as an AI vendor whose dispatch agent serves HVAC and plumbing businesses. An engineering lead connects the agent, runs the experiment and merges the change. An operations owner answers specific policy questions when they come up.', 'plain') +
   para('The first supported workflow is routine job booking in HVAC and plumbing dispatch. Other action families still appear on the Autonomy Map, and support for more workflows follows customer use.'))
 
-HOME_FAQ_SEC = section('faq-title', 'Questions', 'Common questions', None, faq(HOME_FAQ), white=True)
+HOME_FAQ_SEC = section('faq-title', 'Questions', 'Common questions', 'Short answers about scope, safety and how results are counted.', faq(HOME_FAQ), white=True,
+  aside='<div class="dhead-aside"><p>Something else on your mind?</p><a class="text-link" href="#pilot">Ask it in a pilot request <svg class="ico ico-sm" aria-hidden="true"><use href="#i-arrow"/></svg></a></div>')
 
 # ---------- product pages ----------
 MAP_D = [
@@ -159,7 +160,12 @@ FIX_D = [
    ('scope', 'Isolated pilot or production', 'A pilot approval shows TEST_ONLY and lists unresolved evidence.'),
  ], head='approval record', tag='illustration'), num=2),
  section('fix-expiry', 'Limits', 'What sends evidence back for a recheck', 'Any of these invalidates the matching evidence until it is checked again.',
-   '<div class="chips dchips"><span class="chip c-ask">Base commit changes</span><span class="chip c-ask">Patch changes</span><span class="chip c-ask">Policy changes</span><span class="chip c-ask">A tool dependency changes</span></div>' +
+   spec([
+     ('base commit', 'Your branch moved', 'The patch is re-applied and the cases run again before the PR can claim them.'),
+     ('patch', 'The diff was edited', 'An edited diff is a new candidate with a new hash.'),
+     ('policy', 'A governing rule changed', 'The contract is checked against the new source and owner.'),
+     ('tool dependency', 'A lookup or write tool changed version', 'Evidence that relied on the old version is marked stale.'),
+   ], head='recheck triggers') +
    para('The generator follows a constrained recipe for the supported workflow: retrieve the certification evidence, keep the approved booking checks, and keep escalation when evidence is missing or invalid.'),
    white=True, num=3),
 ]

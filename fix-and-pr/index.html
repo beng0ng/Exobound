@@ -61,7 +61,7 @@
 <main id="main">
 
 <div class="view" data-view="fix-and-pr" data-title="Automatic fix and PR">
-  <section class="hero hero-sub">
+  <section class="hero hero-sub has-toc">
     <div class="wrap">
       <div class="sub-copy">
         <p class="crumb"><span class="ico-box is-ink"><svg class="ico" aria-hidden="true"><use href="#i-pr"/></svg></span><span>Product 03</span></p>
@@ -72,9 +72,10 @@
           <a class="btn btn-secondary" href="../frontier/" data-route="frontier">Next: Autonomy Frontier</a>
         </div>
       </div>
+    <nav class="onpage" aria-label="On this page"><p class="onpage-h">On this page</p><ol><li><a href="#demo"><span class="onpage-n">00</span><span>Try the illustration</span></a></li><li><a href="#fix-contents"><span class="onpage-n">01</span><span>What the draft pull request contains</span></a></li><li><a href="#fix-approval"><span class="onpage-n">02</span><span>What an approval records</span></a></li><li><a href="#fix-expiry"><span class="onpage-n">03</span><span>What sends evidence back for a recheck</span></a></li></ol></nav>
     </div>
   </section>
-  <section class="stage">
+  <section class="stage" id="demo">
     <div class="wrap">
       <div class="panel" data-switch id="code-demo">
         <div class="tabs-bar" role="group" aria-label="What the draft PR carries">
@@ -127,7 +128,7 @@
         <h2 id="fix-expiry">What sends evidence back for a recheck</h2>
         <p class="dlead">Any of these invalidates the matching evidence until it is checked again.</p>
       </header>
-      <div class="dbody"><div class="chips dchips"><span class="chip c-ask">Base commit changes</span><span class="chip c-ask">Patch changes</span><span class="chip c-ask">Policy changes</span><span class="chip c-ask">A tool dependency changes</span></div><p class="dpara">The generator follows a constrained recipe for the supported workflow: retrieve the certification evidence, keep the approved booking checks, and keep escalation when evidence is missing or invalid.</p></div>
+      <div class="dbody"><div class="spec-wrap"><div class="spec-head"><span>recheck triggers</span></div><dl class="spec"><div><dt>base commit</dt><dd><b>Your branch moved</b><span>The patch is re-applied and the cases run again before the PR can claim them.</span></dd></div><div><dt>patch</dt><dd><b>The diff was edited</b><span>An edited diff is a new candidate with a new hash.</span></dd></div><div><dt>policy</dt><dd><b>A governing rule changed</b><span>The contract is checked against the new source and owner.</span></dd></div><div><dt>tool dependency</dt><dd><b>A lookup or write tool changed version</b><span>Evidence that relied on the old version is marked stale.</span></dd></div></dl></div><p class="dpara">The generator follows a constrained recipe for the supported workflow: retrieve the certification evidence, keep the approved booking checks, and keep escalation when evidence is missing or invalid.</p></div>
     </div>
   </section>
   <section class="pager-sec"><div class="wrap"><nav class="pager" aria-label="More product pages"><a href="../diagnosis/" data-route="diagnosis"><svg class="ico flip" aria-hidden="true"><use href="#i-arrow"/></svg><span><small>Previous</small><b>Handoff diagnosis</b></span></a><a href="../frontier/" data-route="frontier"><span><small>Next</small><b>Autonomy Frontier</b></span><svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></a></nav></div></section>
@@ -160,7 +161,7 @@
         <div><h3>Product</h3><ul><li><a href="../autonomy-map/" data-route="autonomy-map">Autonomy Map</a></li><li><a href="../diagnosis/" data-route="diagnosis">Handoff diagnosis</a></li><li><a href="../fix-and-pr/" data-route="fix-and-pr">Automatic fix and PR</a></li><li><a href="../frontier/" data-route="frontier">Autonomy Frontier</a></li><li><a href="../monitoring/" data-route="monitoring">Monitoring and registry</a></li></ul></div>
         <div><h3>Learn</h3><ul><li><a href="../how-it-works/" data-route="how-it-works">How it works</a></li><li><a href="../example/" data-route="example">Booking example</a></li></ul></div>
         <div><h3>Trust</h3><ul><li><a href="../safeguards/" data-route="safeguards">Safeguards</a></li><li><a href="../diagnosis/" data-route="diagnosis">Evidence rules</a></li></ul></div>
-        <div><h3>Company</h3><ul><li><a href="#pilot">Request a pilot</a></li><li><a href="../" data-route="home">Home</a></li></ul></div>
+        <div><h3>Company</h3><ul><li><a href="#pilot">Request a pilot</a></li><li><a href="mailto:ben@exobound.com">ben@exobound.com</a></li><li><a href="../" data-route="home">Home</a></li></ul></div>
       </div>
       <p class="legal">© 2026 ExoBound. Sample figures on this site come from a labeled demo fixture.</p>
     </div>

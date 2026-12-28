@@ -202,7 +202,7 @@ HOME = '''
   <section class="section section-white" aria-labelledby="product-title">
     <div class="wrap">
       <div class="split-head">
-        <h2 id="product-title">Five parts, one loop</h2>
+        <div class="sh-title"><p class="dnum"><span>The product</span></p><h2 id="product-title">Five parts, one loop</h2></div>
         <a class="text-link" href="#how-it-works">See how the loop runs %s</a>
       </div>
       <div class="cards">%s
@@ -213,7 +213,7 @@ HOME = '''
   <section class="section" aria-labelledby="rail-title">
     <div class="wrap">
       <div class="split-head">
-        <h2 id="rail-title">Seven steps, then it starts again</h2>
+        <div class="sh-title"><p class="dnum"><span>The loop</span></p><h2 id="rail-title">Seven steps, then it starts again</h2></div>
         <a class="text-link" href="#how-it-works">Walk through each step %s</a>
       </div>
       <ol class="rail" aria-label="The seven steps. Choose one to read it.">%s</ol>
@@ -226,6 +226,7 @@ HOME = '''
       <div class="teaser-copy">
         <p class="eyebrow">First supported workflow: HVAC and plumbing dispatch</p>
         <h2 id="teaser-title">Routine jobs booked without a dispatcher</h2>
+        <p class="teaser-lead">The current agent hands off every routine booking it cannot verify. Reading the technician's certification first lets it finish the ones that pass every check, and emergencies still go to a person.</p>
         <a class="btn btn-secondary" href="#example">Open the booking example</a>
       </div>
       <div class="teaser-demo">

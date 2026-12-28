@@ -16,7 +16,7 @@ footer = '''<footer class="footer">
         <div><h3>Product</h3><ul>%s</ul></div>
         <div><h3>Learn</h3><ul><li><a href="#how-it-works">How it works</a></li><li><a href="#example">Booking example</a></li></ul></div>
         <div><h3>Trust</h3><ul><li><a href="#safeguards">Safeguards</a></li><li><a href="#diagnosis">Evidence rules</a></li></ul></div>
-        <div><h3>Company</h3><ul><li><a href="#pilot">Request a pilot</a></li><li><a href="#home">Home</a></li></ul></div>
+        <div><h3>Company</h3><ul><li><a href="#pilot">Request a pilot</a></li><li><a href="mailto:ben@exobound.com">ben@exobound.com</a></li><li><a href="#home">Home</a></li></ul></div>
       </div>
       <p class="legal">© 2026 ExoBound. Sample figures on this site come from a labeled demo fixture.</p>
     </div>
@@ -144,8 +144,23 @@ def with_detail(route, view):
     if m:
         pager = '\n  <section class="pager-sec"><div class="wrap">%s</div></section>' % m.group(0).strip()
         view = view[:m.start()] + view[m.end():]
+    secs = D.DETAIL.get(route, [])
+    view = view.replace('<section class="stage">', '<section class="stage" id="demo">', 1)
+    items = [('', 'Try the illustration', 'demo')] if 'id="demo"' in view else []
+    for sec in secs:
+        h = re.search(r'<h2 id="([^"]+)">(.*?)</h2>', sec)
+        n = re.search(r'<span class="dnum-n">(\d+)</span>', sec)
+        items.append((n.group(1) if n else '', h.group(2), h.group(1)))
+    if items:
+        toc = '<nav class="onpage" aria-label="On this page"><p class="onpage-h">On this page</p><ol>%s</ol></nav>' % ''.join(
+            '<li><a href="#%s"><span class="onpage-n">%s</span><span>%s</span></a></li>' % (i, n or '00', t) for n, t, i in items)
+        hs = view.index('<section class="hero hero-sub">')
+        he = view.index('</section>', hs)
+        cut = view.rindex('</div>', hs, he)
+        view = view[:cut] + toc + '\n    ' + view[cut:]
+        view = view.replace('<section class="hero hero-sub">', '<section class="hero hero-sub has-toc">', 1)
     end = view.rindex('</div>')
-    return view[:end] + ''.join(D.DETAIL.get(route, [])) + pager + '\n' + view[end:]
+    return view[:end] + ''.join(secs) + pager + '\n' + view[end:]
 views = {r: with_detail(r, v) for r, v in views.items()}
 def og_image():
     if not SITE_URL:
